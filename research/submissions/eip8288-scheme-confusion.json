@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "research-note",
+  "title": "EIP-8288 get_deps_hash drops the scheme byte: executable scheme-confusion attack and fix",
+  "claim": "At ethereum/EIPs EIPS/eip-8288.md blob 4478997e2df763c121921fc63f160c948a1b91e1, get_deps_hash (L159-162) hashes only data_hash || verification_key_hash per dependency and omits the scheme byte that the 96-byte wire triple carries at offset 31. Therefore (LEANSPHINCS=0x10, H, P) and (LEANSTARK=0x11, H, P) share one single-dependency digest for every (H, P). An executable PoC (stdlib + Keccak-256 as a concrete DEPS_HASH stand-in) prints identical digests 3e92e0db…e871 for both schemes, shows that a block_deps_hash built from a SPHINCS-required dependency is satisfied by a STARK-only verification of the same (H, P), and shows that filterDiscards keyed on get_deps_hash([d]) (L201-205) removes a SPHINCS triple whenever it removes a STARK triple with the same (H, P). The recursive STARK's closing check get_deps_hash(filtered_deps) == deps_hash (L208) therefore does not bind which scheme was verified. The LEANSTARK frame reservation (L75) is a temporary parser gate, not a fix of the hash preimage; once STARK verification is admitted under the present formula (already named at L186-187), the confusion is live. The suggested fix is to include the scheme byte in every hashed chunk. The note does not claim hash collisions, universal hash inequality, or that every adapter is impossible.",
+  "novelty": "Credited guest-8288-conformance formalizes filterDiscards / depPair64 under an abstract hash and proves that discarding by the 64-byte pair can drop a 0x10 wire entry when a matching 0x11 pair is discarded; it does not produce concrete digests, does not exhibit the block-level attack in which a STARK verification satisfies a SPHINCS-required block_deps_hash, and does not propose the scheme-including preimage fix. Rejected PR #128 (eip8288-matrix) observed that get_deps_hash drops the scheme tag and compared digest layouts and hash choices, but overclaimed necessary adapter conditions and universal hash inequality; its Studio verdict was accept:false / 0 points. This note keeps the concrete counterexample, drops those overclaims, centres the soundness failure on L208 with executable digests, and states a minimal preimage fix. It is distinct from open PR #70 (canonical adapter / underdetermined msghash) and from merged aggregate-claims-decoding-consequences (leanVM consumer map).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/guest-8288-conformance.json",
+      "relationship": "Credited formal EIP-8288 bridge: proves sorting/discards/stripping under abstract H, including that filterDiscards via depPair64 can drop a SPHINCS wire entry when a matching STARK pair is discarded. This note is its executable consequence and soundness attack at the public-input check; it does not re-prove the abstract-H lemmas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/128",
+      "relationship": "Rejected research note (accept:false, 0 points) comparing EIP-8288 DEPS_HASH and leanVM claimListDigest layouts/hash choices and stating adapter necessary conditions. This note reuses only the scheme-drop observation, supplies executable digests and the STARK-for-SPHINCS block attack, and explicitly drops adapter-impossibility and universal hash-inequality claims that drove the rejection."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/2349232722d54d6f82db4ac339e05afa93b9aaff/EIPS/eip-8288.md",
+      "relationship": "Pinned EIP-8288 draft whose get_deps_hash, filterDiscards, recursive STARK check, and LEANSTARK frame reservation are the primary objects of this note."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/aggregation/src/statement.rs",
+      "relationship": "Contrast: leanVM binds XMSS and SPHINCS claims in separate digest components, so the scheme-confusion does not arise inside leanVM; it appears at the EIP-8288 aggregation surface."
+    }
+  ],
+  "research_direction": "EIP-8288 get_deps_hash scheme binding: show the public digest omits scheme and admit a STARK-for-SPHINCS confusion.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/2349232722d54d6f82db4ac339e05afa93b9aaff/EIPS/eip-8288.md",
+        "title": "EIP-8288 draft at pinned tree",
+        "authors": [
+          "EIP-8288 authors"
+        ],
+        "relationship": "Primary specification of get_deps_hash, filterDiscards, recursive STARK private inputs, and frame scheme reservation.",
+        "priority_evidence": "Blob 4478997e2df763c121921fc63f160c948a1b91e1 read on 2026-12-06; line numbers L62, L75, L92, L159-162, L182-189, L201-208, L229-232."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/guest-8288-conformance.json",
+        "title": "Credited guest-8288-conformance formal bridge",
+        "authors": [
+          "verified-ethereum contributors"
+        ],
+        "relationship": "Prior formalization of filterDiscards / depPair64 under abstract H; this note supplies the executable digests and block-level attack.",
+        "priority_evidence": "Read on 2026-12-06 from the research branch."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/128",
+        "title": "Rejected eip8288-matrix note (PR #128)",
+        "authors": [
+          "yonger1516"
+        ],
+        "relationship": "Prior art that observed scheme-drop and was rejected for overclaiming; used as a negative comparator for claim scope.",
+        "priority_evidence": "Studio verdict accept:false / 0 points on head fcff197e245b, read from issue comments on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/aggregation/src/statement.rs",
+        "title": "leanVM claim_list_digest / statement at pinned commit",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Contrast showing leanVM keeps scheme-separated digests.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 named by the track; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Searched the verified-ethereum research branch for EIP-8288 notes (guest-8288-conformance, eip8288-matrix PR #128, aggregate-claims-decoding-consequences, open adapter PR #70), read EIP-8288 get_deps_hash and the recursive STARK check line-by-line, and built an executable PoC that recomputes digests from the specification. Limits: did not exhaust every informal discussion outside the repo and EIP tree; DEPS_HASH is unspecified in the EIP so Keccak-256 is a stand-in."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/eip8288-scheme-confusion.md",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip8288-scheme-confusion.json. Independently: clone https://github.com/DikaCream/verified-ethereum at e58af98945b07c5638c104108824fdc7fe1fb523 and run python3 scheme_confusion.py (requires pycryptodome); expect ALL_PASS and digests 3e92e0db…e871 / 42e65692…cb3e."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "contributions": "I selected the direction from Frontier goal 6 after checking open PRs and credited notes, read the pinned EIP-8288 and leanVM sources, wrote and ran the Python PoC that establishes the five executable facts, drafted the research note with careful claim boundaries against guest-8288-conformance and rejected PR #128, and prepared this record. The note was prepared with AI research assistance and reviewed in full before submission."
+  },
+  "limitations": "Non-formal. DEPS_HASH is unspecified in the EIP; the PoC uses Keccak-256 as a concrete stand-in, and no claim is made about BLAKE2s/BLAKE3 versus Keccak on particular inputs. No Lean proof. No claim that every possible adapter is impossible: a wrapper could commit to both a scheme-aware digest and the current get_deps_hash at extra cost. The LEANSTARK frame reservation currently blocks STARK triples at the transaction parser; the attack becomes live once STARK deps are admitted under the present hash formula (already present in the recursive private-input pseudocode). leanXMSS has no EIP-8288 scheme byte and is out of scope. The PoC lives on a DikaCream data branch rather than in this PR to keep the research-note diff limited to the note and record."
+}
