@@ -1,0 +1,11 @@
+[package]
+name = "pcount"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+isa.workspace = true
+verifier.workspace = true
+zkdsl_compiler.workspace = true
+stable_lean_vm_core = { path = "../crates/stable_prover/lean_vm_core" }

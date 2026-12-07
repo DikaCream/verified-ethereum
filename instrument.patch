@@ -1,0 +1,147 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index b6ed0ded..e458b7f1 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -18,6 +18,7 @@ members = [
+     "crates/experimental_prover/*",
+     "crates/experimental_dispatch",
+     "bench",
++    "pcount",
+ ]
+ # The language bindings are their own workspace (bindings/Cargo.toml). The CPU tiers build only as experimental_dispatch's dependencies.
+ exclude = ["bindings", "crates/experimental_tiers"]
+diff --git a/crates/verifier/src/bytecode.rs b/crates/verifier/src/bytecode.rs
+index 31e5d1ac..cbb3ccf9 100644
+--- a/crates/verifier/src/bytecode.rs
++++ b/crates/verifier/src/bytecode.rs
+@@ -43,7 +43,11 @@ impl Bytecode {
+                 .copied()
+                 .chain(stacked_bytecode.iter().flat_map(|word| word.to_le_bytes()))
+                 .collect();
+-            keccak_hash(&iv_preimage)
++            let old = crate::hash::pc::set(4);
++            let iv = keccak_hash(&iv_preimage);
++            crate::hash::pc::set(old);
++            crate::hash::pc::ev(&format!("[iv{}]", iv_preimage.len()));
++            iv
+         };
+         let blocks = stacked_bytecode
+             .chunks(1 << BLOCK_LOG)
+diff --git a/crates/verifier/src/hash.rs b/crates/verifier/src/hash.rs
+index ede51587..c6dc6874 100644
+--- a/crates/verifier/src/hash.rs
++++ b/crates/verifier/src/hash.rs
+@@ -46,7 +46,23 @@ pub const KECCAK_PI: [usize; STATE_LANES] = {
+     }
+     pi
+ };
++/// Instrumentation (not upstream): Keccak-f calls counted per phase while `PC_ON` is set.
++pub mod pc {
++    use std::sync::Mutex;
++    use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
++    pub static ON: AtomicBool = AtomicBool::new(false);
++    pub static PHASE: AtomicUsize = AtomicUsize::new(0);
++    // 0 other, 1 seed, 2 transcript duplex, 3 merkle, 4 bytecode IV, 5 layout tables()
++    pub static COUNT: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
++    pub static LOG: Mutex<String> = Mutex::new(String::new());
++    pub fn on() -> bool { ON.load(Ordering::Relaxed) }
++    pub fn set(p: usize) -> usize { PHASE.swap(p, Ordering::Relaxed) }
++    pub fn ev(s: &str) { if on() { LOG.lock().unwrap().push_str(s); } }
++    pub fn start() { for c in &COUNT { c.store(0, Ordering::Relaxed); } LOG.lock().unwrap().clear(); PHASE.store(0, Ordering::Relaxed); ON.store(true, Ordering::Relaxed); }
++    pub fn stop() -> ([u64; 6], String) { ON.store(false, Ordering::Relaxed); (std::array::from_fn(|i| COUNT[i].load(Ordering::Relaxed)), std::mem::take(&mut *LOG.lock().unwrap())) }
++}
+ pub fn keccak_f(a: &mut [u64; STATE_LANES]) {
++    if pc::on() { pc::COUNT[pc::PHASE.load(std::sync::atomic::Ordering::Relaxed)].fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
+     for rc in KECCAK_RC {
+         // Row by row, so every index is a constant: an index computed per lane vectorizes to gathers.
+         let c: [u64; 5] = std::array::from_fn(|x| a[x] ^ a[x + 5] ^ a[x + 10] ^ a[x + 15] ^ a[x + 20]);
+diff --git a/crates/verifier/src/layout.rs b/crates/verifier/src/layout.rs
+index 6da0715d..d3af4e09 100644
+--- a/crates/verifier/src/layout.rs
++++ b/crates/verifier/src/layout.rs
+@@ -458,7 +458,9 @@ pub fn tables() -> Vec<Table> {
+     let mut keccak = table(OP_KECCAK, keccak_columns(), flushes_keccak(), |_| vec![]);
+     // A padding row is zero, but for KECCAK's output lanes: a padding row permutes zeros.
+     let mut output = [0; STATE_LANES];
++    let old = crate::hash::pc::set(5);
+     keccak_f(&mut output);
++    crate::hash::pc::set(old);
+     for (padding, lane) in keccak.padding[KECCAK_OUT..].iter_mut().zip(output) {
+         *padding = E::new(lane, 0);
+     }
+diff --git a/crates/verifier/src/lib.rs b/crates/verifier/src/lib.rs
+index 22c5f324..f3c81b77 100644
+--- a/crates/verifier/src/lib.rs
++++ b/crates/verifier/src/lib.rs
+@@ -12,7 +12,7 @@ mod bus;
+ mod bytecode;
+ pub mod da;
+ mod field;
+-mod hash;
++pub mod hash;
+ pub mod keccak;
+ pub mod layout;
+ mod merkle;
+diff --git a/crates/verifier/src/transcript.rs b/crates/verifier/src/transcript.rs
+index 872512b1..3055801c 100644
+--- a/crates/verifier/src/transcript.rs
++++ b/crates/verifier/src/transcript.rs
+@@ -39,7 +39,9 @@ impl Sponge {
+         state[4..8].copy_from_slice(&public_input.words());
+         Self {
+             state: {
++                let old = crate::hash::pc::set(1);
+                 keccak_f(&mut state);
++                crate::hash::pc::set(old);
+                 state
+             },
+             pending: [(ZERO, 0); RATE_SCALARS],
+@@ -54,13 +56,16 @@ impl Sponge {
+         for (i, &(value, tag)) in self.pending[..self.n_pending].iter().enumerate() {
+             input[4 * i..4 * i + 4].copy_from_slice(&[value.c0, value.c1, 0, tag]);
+         }
++        let old = crate::hash::pc::set(2);
+         keccak_f(&mut input);
++        crate::hash::pc::set(old);
+         self.state = input;
+         self.n_pending = 0;
+     }
+ 
+     pub(crate) fn absorb(&mut self, value: E, tag: u64) {
+         assert!(self.ground.is_none(), "a grind is followed by a challenge");
++        crate::hash::pc::ev(if tag == DS_POW_NONCE { "" } else { "a" });
+         if self.n_pending == RATE_SCALARS {
+             self.duplex();
+         }
+@@ -73,6 +78,7 @@ impl Sponge {
+     }
+ 
+     pub fn sample(&mut self) -> E {
++        crate::hash::pc::ev(if self.ground.is_some() { "S" } else { "s" });
+         self.ground.take().unwrap_or_else(|| {
+             self.duplex();
+             E::new(self.state[0], self.state[1])
+@@ -82,6 +88,7 @@ impl Sponge {
+     /// Absorb a grinding nonce and permute: the output's first two lanes are the next challenge, kept for
+     /// [`Self::sample`], and its third lane is returned, the proof of work.
+     pub(crate) fn absorb_nonce(&mut self, nonce: E) -> u64 {
++        crate::hash::pc::ev("g");
+         self.absorb(nonce, DS_POW_NONCE);
+         self.duplex();
+         self.ground = Some(E::new(self.state[0], self.state[1]));
+@@ -204,10 +211,11 @@ impl<'a> Transcript<'a> {
+             paths.iter().map(|path| path.leaf_index).eq(queries.iter().copied()),
+             VerifierError::MerkleOpeningPosition,
+         )?;
+-        require(
+-            !self.checked || paths.iter().all(|path| path.root() == root),
+-            VerifierError::MerkleRootMismatch,
+-        )?;
++        crate::hash::pc::ev(&format!("[m{},w{},h{}]", paths.len(), leaf_words, height));
++        let old = crate::hash::pc::set(3);
++        let roots_ok = !self.checked || paths.iter().all(|path| path.root() == root);
++        crate::hash::pc::set(old);
++        require(roots_ok, VerifierError::MerkleRootMismatch)?;
+         Ok(paths.iter().map(|path| &path.leaf[..]).collect())
+     }
+ 
