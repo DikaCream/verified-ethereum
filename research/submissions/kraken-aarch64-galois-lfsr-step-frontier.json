@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 Galois LFSR step exact frontier: ANDS/CSEL/EOR feedback, absorbing zero unique",
+  "claim": "One theorem, Contribution.kraken_aarch64_galois_lfsr_step_frontier, anchored to Operation.interp/Operation.ANDS_i/Operation.CSEL/Operation.EOR_s at Kraken@6930e39c (Kraken.AArch64.Semantics): for every state and continuations, ands xzr,x0,#1 then csel x1,xzr,x2,eq then eor x1,x1,x0,lsr #1 writes exactly one Galois linear-feedback shift-register step into x1, namely the state x in x0 shifted right by one xor the feedback polynomial in x2 exactly when the bit shifted out is set, together with the ands flags in the status and nothing else touched; and when the polynomial has its top bit set, as every degree-64 feedback polynomial does, the all-zero state is the unique state sent to zero, since a set feedback bit always reaches the top of the result: the absorbing defect of the register.",
+  "novelty": "No open/closed submission states the ANDS/CSEL/EOR Galois LFSR step, its feedback selection by the shifted-out bit, or its absorbing-zero uniqueness under a top-bit-set polynomial (search slug 0, theorem name 0, Galois LFSR 0, linear feedback shift register 0, ANDS CSEL EOR lsr 0, feedback polynomial AArch64 0; research tree slug 404 absent 2026-12-25). The GF(2) linear-complexity work (#4979 closed) classifies a leanVM addressing generator recurrence and its taps abstractly, with no Kraken instruction sequence, no register/flag exactness and no zero-state classification of a step. Xorshift work (#5224 closed, #5368 open) is the eor-shift 13/7/17 triple with linearity/inverse, a different feedback mechanism with no polynomial register, no conditional-select feedback and no absorbing-zero defect. PCG32 (#5294 open) is a data-dependent rotate output function. Distinct family from judging rbit-counter (bit-reversed increment) and saturating-increment (capped increment), and from frozen mul10/propagation/align-up/mersenne-fold. Killed earlier candidates this round: branchless abs (closed #4859 exact asr/eor/sub), saturating decrement (mirror of judging saturating-increment, same family), swap-adjacent-bits SWAR (mask-bit proof needs 64-case literal decide, kernel risk, and nibble-swap #5245 open same SWAR family), floor-log2 via CLZ (no usable clz spec lemmas, CLZ neighbours #4095/#4794/#4863), CLS sharp bound (isolated readout, #4095 closed), rounding halving add+lsr (ceiling-division #5185 open and BF16 rounding #5346 open adjacent overflow-defect family).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4979",
+      "relationship": "Closed leanVM addressing-generator GF(2) linear-complexity frontier: order 64, unique taps {0,1,3,4}, no shorter recurrence. Abstract recurrence classification of a leanVM generator, not a Kraken AArch64 ANDS/CSEL/EOR instruction sequence, with no register/flag exactness, no polynomial-register feedback selection, and no absorbing-zero uniqueness for a step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5368",
+      "relationship": "Closed Kraken AArch64 xorshift sequence frontier: eor-shift 13/7/17 exact state, linearity, explicit inverse (closed predecessor #5224). Shift-xor feedback with fixed shift amounts, no feedback polynomial in a register, no ANDS/CSEL selection on the shifted-out bit, and no zero-state defect classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5294",
+      "relationship": "Closed Kraken AArch64 PCG32 XSH-RR output frontier: EOR/EOR/EOR/RORV data-dependent rotate. An output permutation of a state, not a Galois LFSR state step with polynomial feedback or absorbing zero."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3923",
+      "relationship": "Closed Kraken AArch64 conditional-select exact frontier: CSEL/CSINC/CSINV/CSNEG semantics with XZR drop in isolation. Does not compose ANDS lsb test, CSEL feedback selection and EOR shifted state into an LFSR step or classify its zero state."
+    }
+  ],
+  "research_direction": "Sharp Galois LFSR step frontier of pinned Kraken AArch64 ANDS/CSEL/EOR: feedback exact, absorbing zero unique.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pinned Kraken AArch64 ANDS xzr,x0,#1 then CSEL x1,xzr,x2,eq then EOR x1,x1,x0,lsr #1: exact Galois LFSR step, feedback polynomial selected by shifted-out bit, absorbing zero unique under top-bit-set polynomial. Distinct family from saturating-increment, rbit counter, mersenne fold, mul10, propagation and align-up. Three-gate dedup rerun 2026-12-26 before topping: theorem-name and slug GitHub search total 0, Galois LFSR / linear feedback / ANDS CSEL EOR / feedback polynomial searches total 0, research tree slug absent, neighbours #4979/#5368/#5294/#3923 disclosed in prior_art as non-corollary; newer open SplitMix64 #5391 and FNV-1a #5406 are finalizer/hash steps with no feedback polynomial or absorbing-zero classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-galois-lfsr-step-frontier.json",
+    "reproduce": "Lean 4.36.0: compile bundle source with imports ['Kraken.AArch64.Semantics'], lean --trust=0 exit 0, #print axioms Contribution.kraken_aarch64_galois_lfsr_step_frontier gives [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE7FB1E6E8904941EB1A1F626a2AEFbFb29ad3279",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored Kraken AArch64 ANDS/CSEL/EOR Galois LFSR step frontier proof anchored to pinned Operation.interp/ANDS_i/CSEL/EOR_s, exact feedback step with absorbing-zero uniqueness, three-gate collision check and local Lean verification."
+  },
+  "limitations": "One Galois LFSR step sequence (ANDS lsb test, CSEL feedback select, EOR shifted state) only: xorshift triples, PCG32 output, SplitMix64 finalizer and FNV-1a hash step are neighbouring work and are not restated. Novelty search covered credited slugs and open and merged PR title and theorem searches including plain operation names; not every PR body was read."
+}
