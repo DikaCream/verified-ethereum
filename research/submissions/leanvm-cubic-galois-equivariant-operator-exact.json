@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM cubic E Galois-equivariant operator exact: additive T commuting with Frobenius is A c0 + B c1 + f(B c2), A fixed-valued, B trace-free, unique",
+  "claim": "GaloisEquivariant.result (Lean 4.36.0, imports [Spec.Field], pinned leanVM@ce9d18fe) classifies exactly the additive operators T:E->E on the pinned cubic tower E=K[y]/(y^3+y+1) commuting with the relative Frobenius alone, T(E.frobenius x)=E.frobenius(T x) for all x, where E.frobenius <c0,c1,c2>=<c0,c2,c1+c2>. Such a T is if and only if T x = A x.c0 + B x.c1 + E.frobenius(B x.c2) for a unique pair of additive maps A B:K->E with A Frobenius-fixed-valued (E.frobenius(A a)=A a for all a, the descent part) and B trace-free ((B a).c0=0 for all a). Both side conditions are forced and sharp: fixed-valuedness of A is commutation on ofK a, and (B a).c0=0 is the c0 limb of commutation at <0,0,a>, since E.frobenius(E.frobenius u)=u+E.frobenius u holds exactly when u.c0=0; dropping it admits non-commuting operators such as x|->ofK(x.c1+x.c2). No hypotheses. The root type references only pinned declarations (K, E, E.frobenius, limb projections E.c0/E.c1/E.c2 and the pinned Add/Zero instances); no candidate-defined declaration occurs in it. The proof decomposes T on the three limbs, reads A and B off as the restrictions to ofK and to <0,a,0>, and identifies the top-limb restriction with E.frobenius(B a) by commutation at <0,a,0>.",
+  "novelty": "First pinned-limb Frobenius-only commutant classification for the cubic tower E in this track (GitHub search in MuncleUscles/verified-ethereum, 2026-12-26: 'GaloisEquivariant' 0 hits, 'galois equivariant' only the rejected twisted #5220, 'frobenius commuting operator' returns the abstract Bool-coordinate centralizer #3449/#3696 (closed, unmerged), the joint commutant #4026 and y-equivariant #5052, 'commutes with frobenius' returns #4026 plus unrelated open #2509/#4038). The joint commutant #4026 additionally imposes mul-by-y commutation and collapses to coefficientwise maps; here Frobenius commutation alone is classified in pinned limb coordinates, giving the strictly larger two-parameter family (fixed-valued A, trace-free B) with uniqueness. Slug absent from research/submissions and research/artifacts (both 404 on research, 2026-12-26); bricks index (generatedAt 2026-12-25T19:15:33Z, 5677 bricks) has no GaloisEquivariant or galois-equivariant-operator hit.",
+  "prior_art": [
+    {
+      "reference": "Closed PRs #3449/#3696: Frobenius centralizer exact frontier for leanVM E=GF(2^192), commuting additive operators are unique circulant convolutions (abstract normal-basis Bool coordinates, unmerged)",
+      "relationship": "Closest neighbour: additive operators commuting with Frobenius, but stated for cyclic shifts on n-periodic Bool conjugate-coordinate vectors (GF(2)-polynomials in Frobenius), with only an upstream anchor clause about pinned E.frobenius. Here the operators are on the pinned E itself and are classified in limb coordinates by the unique pair (fixed-valued additive A, trace-free additive B); no Bool vectors, convolution or circulant statement is claimed."
+    },
+    {
+      "reference": "Merged PR #4026: leanVM cubic E joint commutant exact, additive maps commuting with Frobenius and multiplication by y are coefficientwise (credited)",
+      "relationship": "Both commutations imposed, collapsing T to coefficientwise additive maps on K. Here only Frobenius commutation is imposed, and the exact commutant is the larger family A x.c0 + B x.c1 + E.frobenius(B x.c2); the coefficientwise maps are the subfamily B a=<0,phi a,0> with A a=<phi a,0,0>."
+    },
+    {
+      "reference": "Closed PR #5052: leanVM cubic E y-equivariant operator classification exact, additive maps commuting with mul-by-y are base-determined (merit/novelty rejected)",
+      "relationship": "Commutation with multiplication by y instead of Frobenius, parametrized by a single unrestricted additive base restriction. Here the Frobenius commutant needs two additive parameters with the fixed-valued and trace-free side conditions, which have no analogue there."
+    },
+    {
+      "reference": "Closed PR #5220: leanVM cubic E Galois-twisted operator classification exact, additive T(y*x)=y^2*T(x) base-determined (merit/novelty rejected)",
+      "relationship": "Twisted y-equivariance, not Frobenius commutation. Here T commutes with E.frobenius itself and no y-condition is imposed; the parametrization and side conditions are different."
+    },
+    {
+      "reference": "Merged PR #5375: leanVM cubic E Galois-invariant additive readout exact, Frobenius-invariant readouts factor through trace limb c0 (credited 225 points)",
+      "relationship": "K-valued additive readouts invariant under Frobenius. Here E-valued additive operators commuting with Frobenius are classified; invariance of a readout is the degenerate shadow of this commutant, not the same statement."
+    },
+    {
+      "reference": "Open PR #3809: leanVM sumcheck round polynomial Frobenius descent frontier, Galois orbit 1-or-3, equivariance iff parameters in K",
+      "relationship": "Descent criterion for sumcheck round-polynomial parameters. Here no sumcheck parameters appear; the additive Frobenius commutant on E is classified exactly with uniqueness."
+    },
+    {
+      "reference": "Open PR #3806: leanVM cubic E Frobenius exact orbit and difference frontier, size-1-or-3 conjugates, difference image and K-coset fibers",
+      "relationship": "Orbit and difference-map structure of E.frobenius on elements. Here operators commuting with E.frobenius are classified; no orbit or difference statement is claimed."
+    },
+    {
+      "reference": "Merged PR #3333: leanVM cubic E Frobenius fixed locus is exactly IsInK/ofK, trace collapses to ofK c0",
+      "relationship": "Fixed elements of Frobenius. Here fixed-valuedness appears as the exact side condition on the descent parameter A of a commuting operator, alongside the trace-free condition on B; elements alone are not classified."
+    }
+  ],
+  "research_direction": "Exact Galois-equivariant operator classification of leanVM cubic E: Frobenius commutant is fixed-valued A plus trace-free B, unique",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Surveyed notes/scoreboard-checklist.md and GitHub search in MuncleUscles/verified-ethereum (2026-12-26) for the slug, GaloisEquivariant, galois equivariant, frobenius commuting operator, commutes with frobenius, frobenius equivariant and equivariant operator: nearest neighbours #3449/#3696 (abstract Bool centralizer, closed unmerged), #4026 (joint commutant, merged credited), #5052 (y-equivariant, closed), #5220 (Galois-twisted, closed), #5375 (invariant readout, merged credited), #3809/#3806 (open), #3333 (fixed locus, merged) distinguished in prior_art. Bricks index ethpq.org/bricks.json generatedAt 2026-12-25T19:15:33Z (5677 bricks): no GaloisEquivariant or galois-equivariant-operator hit. Anchor verified at pinned leanVM@ce9d18fe2679781bd3e575182234dc4372b176ea formal/Spec/Field.lean line 194: E.frobenius x=<x.c0,x.c2,x.c1+x.c2>. Slug absent from research/submissions and research/artifacts on the research branch (both 404, checked 2026-12-26). Assembled form (import Spec.Field + source, no import lines in source) compiled locally against pinned Spec.Keccak/Spec.Field oleans built from ce9d18fe sources: lean --trust=0 exit 0, zero stderr, axioms propext/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-cubic-galois-equivariant-operator-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-cubic-galois-equivariant-operator-exact.json --lean. Artifact imports [Spec.Field] (pinned leanVM@ce9d18fe); source has no import lines and the root type references no candidate-defined declaration. Locally verified: assembled import Spec.Field + source against pinned Spec.Keccak/Spec.Field oleans, lean --trust=0 exits 0 with zero stderr; #print axioms GaloisEquivariant.result lists only propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7E8D3b55B4e30C8802E484087e9990BEC76cD4a2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the Frobenius-only commutant on the pinned cubic tower E as an exact frontier distinct from the abstract Bool-coordinate centralizer, the joint commutant and the y-equivariant/twisted families; derived the two-parameter form A x.c0 + B x.c1 + E.frobenius(B x.c2) and proved both side conditions (A fixed-valued, B trace-free) are forced and sharp, with uniqueness; proved it from the pinned E.add/E.frobenius limb definitions; checked novelty against the track's open/merged submissions and the bricks index; verified the assembled artifact locally with lean --trust=0 (axioms propext/Quot.sound)."
+  },
+  "limitations": "Only additive operators commuting with E.frobenius alone are classified: imposing mul-by-y commutation as well is the joint commutant #4026, K-linear or multiplicative refinements and derivations are separate families, and the abstract Bool-coordinate circulant centralizer is #3449/#3696. No statement about E.inv, norm values or absolute trace is made."
+}
