@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM buildLayout — push and pull padding tuples agree in order for every native table block",
+  "claim": "Every successful buildLayout returns push and pull lists with equal ordered signatures: owner, log height, row count and every coordinate evaluated on the native padding row. Equality persists for every assignment supported in the KECCAK output window, with no assumption about those values or the permutation producing them.",
+  "novelty": "The guest reuses push padding on the pull side. Equal tuple lengths or matching counters alone cannot justify that step. We show that removing monomials containing a forced-zero column leaves identical ordered coefficient and monomial lists across all six native flush tables. This includes derived state coordinates and conditional memory accesses. We lift that identity through the actual busBlocks and buildLayout, preserving all coordinates and repeated blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1399",
+      "relationship": "Characterizes entries of an earlier padding row. We compare complete evaluated tuples across current sides."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1273",
+      "relationship": "Flush constructors preserve pair lengths and the shape of counted coordinates. This does not show evaluated equality for derived state transitions or the output window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4831",
+      "relationship": "Bounds on column references concern access rather than equality on padding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4909",
+      "relationship": "Padded leaf values of one are a separate layer from evaluating raw coordinates on the padding row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/235",
+      "relationship": "Table correspondence for the first five opcodes does not prove the six-table paired padding identity."
+    }
+  ],
+  "research_direction": "Certify the table-side padding reuse assertion in aggregation/src/placeholders.rs on the pinned Lean layout builder.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "The executable guest checks equality of complete ordered padding tuples. Project the two form lists to the support of the native padding before comparing them, retaining the nonzero output window symbolically.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/aggregation/src/placeholders.rs#L329-L375",
+        "title": "Guest padding arrays",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The Rust assertion compares padded coordinates in side order and allows the guest to reuse the push padding contribution.",
+        "priority_evidence": "Pinned source ce9d18fe2679."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/verifier/src/layout.rs#L707-L722",
+        "title": "Verifier table padding",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "All local columns are zero apart from the output words.",
+        "priority_evidence": "Pinned source ce9d18fe2679."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Layout.lean#L636-L652",
+        "title": "Native tables and padding",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use imported tables and Table.padding together with Form.evaluate, busBlocks and buildLayout in this module.",
+        "priority_evidence": "Pinned source ce9d18fe2679."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/padding-mirror.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/padding-mirror.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex for kirilaa identified the implementation assertion, devised the support projection and proved the ordered tuple equality through the native layout builder."
+  },
+  "limitations": "The theorem establishes the table-side assertion over native Lean forms. Rust framework blocks are outside layout.push and layout.pull. This does not verify the Rust compiler or generation of its coordinate arrays, equality on live execution rows, or any security property. Column indices in native forms are table-local."
+}
