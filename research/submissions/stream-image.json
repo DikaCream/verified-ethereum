@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM CPU build — exact one-writer coverage and four-column conformance of the paged streaming fill",
+  "claim": "For any power-of-two image and permutation of complete blocks, the pinned scalar or 1024-by-8 blocking schedule visits every row exactly once. Selecting a page once per block and masking each row recovers its direct cell, including absent pages. The scheduled count lookups are in bounds iff all direct ones are. With correct powers at those indices, each scheduled list of indexed writes permutes the corresponding buildWitness column enumerated at every row, for columns 0 through 3.",
+  "novelty": "The implementation loads a page only at the block start. We prove the 16-bit page split respects both the scalar cutoff and every inner eight-cell copy, flatten the line and block traversals, and connect all four outputs directly to imported buildWitness. This addresses the explicit initialization obligation before the CPU build converts the shared windows to initialized storage.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1368",
+      "relationship": "Tiling the stack and its windows is separate from proving every indexed write inside the four image windows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/598",
+      "relationship": "Relates counters to serial reads. Here final cell counts are inputs and the proof concerns the physical scheduled fill."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4541",
+      "relationship": "Our earlier memory refinement relates writes and the padded image. This result consumes paged cells in the downstream parallel transpose."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4624",
+      "relationship": "Our inversion of witness columns does not establish the producer loop or its one-writer property."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2426",
+      "relationship": "Characterizes Lean column assembly. The Rust schedule and its cached page choice are the new proof obligations."
+    }
+  ],
+  "research_direction": "Verify the scalar and streamed memory-image loops that initialize the four shared columns in cpu/layout.rs.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "The output windows must be completely initialized before the final conversion. Factor the block traversal into line and lane permutations and prove the cached page number agrees with direct addressing.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/lean_vm_core/src/cpu/layout.rs#L288-L352",
+        "title": "CPU build shared memory windows",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Transcribe the actual small-memory loop and the parallel block, line, lane and column loops including the count lookup.",
+        "priority_evidence": "Pinned upstream source ce9d18fe2679."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/lean_vm_core/src/cpu/execute.rs#L83-L155",
+        "title": "Memory pages",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Use PAGE_LOG 16 and the missing page default of zero word and zero count.",
+        "priority_evidence": "Pinned upstream source ce9d18fe2679."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Prover/Columns.lean#L72-L125",
+        "title": "buildWitness",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The reference is the imported witness builder with its memory image and final counters projected from the same pages.",
+        "priority_evidence": "Pinned upstream source ce9d18fe2679."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/stream-image.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/stream-image.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex for kirilaa transcribed the pinned CPU memory loops, proved schedule coverage, page equivalence, lookup bounds and agreement with buildWitness, and prepared an independent Rust test."
+  },
+  "limitations": "A value-level transcription of the pinned Rust loops. Tasks own a permutation of blocks. Natural arithmetic models representable indices. Pages are optional functions and words use native E limbs. The memory counter input to buildWitness is the representation g^count of the same stored UInt32 fields. The theorem assumes correct power entries where read. It does not establish counter generation, allocation, pointer provenance, SIMD or memory ordering."
+}
