@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "A sharp joint budget for leanVM children with 446,064 wire bytes, 7,392 Merkle pushes and 33,430 advice cells",
+  "claim": "Plan.result derives a joint allocation contract from the 192-byte child announcement. Fix any bytecode of the deployed guest length. Every verifyDeferred-accepted child consumes at most 446,064 proof bytes. The announcement determines the stream name and cell count of every childHints push after the first five, in order, before the positions are known. This Merkle tail has at most 7,392 pushes and 33,430 cells.\n\nFor each level, obtain height h, serialized row width r and query count c from the announced ladder. Let N(i) count distinct leaf indices divided by 2^i with truncation. The theorem recovers all query-list lengths and ranges from the actual childRead. The exact suffix contribution in bytes is 8r N(0) + 32 (N(1) + ... + N(h) + N(h) − N(0)). The wire total adds these terms to the front from #5196. Replacing the occupied counts by their maxima after collecting the row coefficient gives a position-independent budget.\n\nThe corresponding guest pushes have a different shape. For each query, including duplicates, allocate two slot cells, a row of r cells on the first level or r/2 thereafter, and two cells per step below the cap. Each level ends with two cap arrays of lengths 4·2^b and 2·2^b for b = capDepthOf c h. The theorem equates this planned sequence directly with the lengths and names from childHints.\n\nA single 192-byte announcement admitted by announcedLayoutAndRate and one collection of in-range positions of the required lengths attain all three limits simultaneously. Its memory log is 23, row counts [2^22,0,2^24,0,0,2^23] and log inverse rate 1. The 64-lane layout has 70,896 front bytes and 375,168 suffix bytes at these positions. This is sharpness for planning over headers and index lists, without assuming or claiming that the witness comes from an accepting transcript.",
+  "novelty": "A caller must reserve space for two representations that respond differently to repeated positions. On the wire, a row appears once and shared paths save siblings. In the guest, every query still consumes its slots and row, and the cap has a fixed shape. A single-opening size spectrum does not identify the actual queries recorded by a completed verifier or the allocations consumed by recursion.\n\nI prove a conservation law through the pinned reader. Every occupied parent has two children, and precisely the children outside the occupied set require sibling bytes. Telescoping the missing-child counts gives the exact suffix even with repetition. I transport this law and the ordered opening shapes through verifyExecution, use deferred exhaustion to account for the full proof, then derive the guest schedule including sorted queries, padding and both cap arrays. Counting columns bounds the first width by 64. A kernel computation covers all 15 by 4 ladder inputs. The sharp example uses floor(j·2^h/c), which fills every possible parent bucket up to the query count at every height, on a header that also maximizes the front and advice. This supplies both an exact accounting identity for actual children and the smallest simultaneous uniform capacities over the stated planning domain.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5196",
+      "relationship": "Our credited header plan fixes the front and explicitly excludes the Merkle suffix. Its 70,896-byte bound alone gives no full proof budget. I reuse it as a formal dependency and construct a different announcement to attain the front and suffix together."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_vm/LeanVM/Guest/DecodeBounds.lean#L46-L53",
+      "relationship": "DecodeBounds bounds decoded frames by 24·8192 + 569136 bytes using a per-query estimate. Here the domain is the Spec deferring verifier and its advice producer. I count occupied nodes, derive a smaller exact planning maximum and identify actual wire and guest allocations. This is not a replacement proof of the frame theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1223",
+      "relationship": "Characterizes attainable Tree.openingBytes lengths for a single tree at fixed support. See #2161 for a token census, #726 for optimal covering lists and #1037 for a terminal deletion code. I use an independent occupancy proof for the opening reader, optimize all levels jointly under the actual layout and track a second representation with distinct duplicate semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/766",
+      "relationship": "Our earlier distribution theorem counts challenge tapes by support and opening bytes at one level. The present deterministic theorem starts from the full accepting run and also identifies every Merkle advice allocation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1962",
+      "relationship": "Recovers ladder shapes from a successful stacked opening at an earlier pin under a lane bound. I derive the lane bound from the current layout and couple the shapes with bytes and ordered guest entries through the whole execution. See also #5338 on recovering the zero prefix of leaves from placed columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5418",
+      "relationship": "Sizes an output-capped runScript writer from the prover script. See also #4419 on cursor partitions, #1113 on lossless observations and #5001 on alignment. The present bound is known from the announcement before executing a script or reading a body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4668",
+      "relationship": "Counts permutation calls of openWith for each input length using guest hints. See #4127 on traversals and #5150 on cap reuse. Here the announcement alone predicts the ordered guest allocations and limits the entire accepted wire."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/757",
+      "relationship": "Identifies gen_verify with childHints. See #601 on merkle_hints and #540 on recursive rows, and #263 on cap writes. I take the imported Lean producer as given, and calculate a header-only sizing plan proved exact for the Merkle tail of that producer."
+    }
+  ],
+  "research_direction": "Determine joint wire and recursive advice capacity before reading the body of a leanVM child proof",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/doc/leanvm/body/08-end-to-end-protocol.tex#L90-L96",
+        "title": "leanVM end-to-end protocol, The proof",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Specifies the two cursors, the wire widths and the pruned opening rule.",
+        "priority_evidence": "Protocol text at the pinned leanVM revision ce9d18fe."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5196",
+        "relationship": "Our credited header plan fixes the front and explicitly excludes the Merkle suffix. Its 70,896-byte bound alone gives no full proof budget. I reuse it as a formal dependency and construct a different announcement to attain the front and suffix together.",
+        "title": "Derive every leanVM front offset from 192 header bytes",
+        "authors": [
+          "evgk"
+        ],
+        "priority_evidence": "Earlier public Verified Ethereum submission linked above."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_vm/LeanVM/Guest/DecodeBounds.lean#L46-L53",
+        "relationship": "DecodeBounds bounds decoded frames by 24·8192 + 569136 bytes using a per-query estimate. Here the domain is the Spec deferring verifier and its advice producer. I count occupied nodes, derive a smaller exact planning maximum and identify actual wire and guest allocations. This is not a replacement proof of the frame theorem.",
+        "title": "LeanVM.Guest.DecodeBounds",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Present at the pinned revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1223",
+        "relationship": "Characterizes attainable Tree.openingBytes lengths for a single tree at fixed support. See #2161 for a token census, #726 for optimal covering lists and #1037 for a terminal deletion code. I use an independent occupancy proof for the opening reader, optimize all levels jointly under the actual layout and track a second representation with distinct duplicate semantics.",
+        "title": "Exact attainable byte-length spectrum of leanVM Merkle openings",
+        "authors": [
+          "alaminvyn"
+        ],
+        "priority_evidence": "Earlier public Verified Ethereum submission linked above."
+      }
+    ],
+    "discovery_basis": "I compared the pinned protocol, Spec reader and guest producer, upstream DecodeBounds, and public Verified Ethereum claims on byte budgets, shared paths, serialization and guest streams. The allocation consumer is https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/aggregation/src/child.rs#L79-L237. I found separate results on opening lengths and advice replay. I did not find a header-only bound with joint attainment and actual verifier and guest identities. Public search may miss unindexed work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-child-wire-advice.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-child-wire-advice.json --lean with pinned Verified Ethereum tools and the credited bundle for #5196. Inspect Plan.result, Plan.recovered, Wire.read, Wire.sharp, Plan.fullProfile, Plan.limits and Plan.together."
+  },
+  "dependencies": [
+    {
+      "id": "pr-5196-c91ac25d57b2-bab402535fb0",
+      "use": "Header.result supplies the front byte bound for every announcement, the scalar log length for the actual childRead and the equality characterization for the maximizing header. I also use its layout and successful reader lemmas to connect the phases.",
+      "importance": "The suffix census alone cannot determine a wire total. The credited result connects the number of front scalars in the successful run to a header formula and proves the sharp bound needed for the simultaneous maximum."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex with evgk designed the joint allocation statement and proved the reader cost invariant, sharp occupancy example, ordered producer correspondence and shared maximum. Parallel Codex agents worked on the occupied levels, column sizing and interpreter walk. The executable Spec is upstream. The earlier front theorem is reused with an exact pin."
+  },
+  "limitations": "The sharp example is a header and positional schedule. Acceptance additionally constrains the positions, paths, commitments and transcript. I make no claim that an accepted proof attains the bound. The 446,064 bytes count the child's own proof, excluding the enclosing witness. Push and cell counts cover the Merkle tail after five entries of childHints. They do not measure runtime heap usage, Rust equivalence or the whole decoded frame. The constants use the pinned Spec and the deployed guest bytecode length. This result does not change the protocol or allocation code."
+}
