@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Deferred bytecode batching: certified tensor contraction for all 8,192 high-phase weights",
+  "claim": "For the actual 13-coordinate high-phase equality kernels over leanVM's E = GF(2^192), the weighted 8,192-entry table of up to 64 fresh/carried claims (zero-scale padding) is exactly a 64-by-64 times 64-by-128 contraction. DeferredContract.result certifies an explicit binary-mask bilinear decomposition for the two 64-square products with 7^6 shared scalar products each. The selected statement uses the pinned eqKernel, List.zipWith and field operations only; it gives every exact entry including zero factors, repeated points and zero weights. Therefore substitution leaves all subsequent deterministic high-round folds and messages unchanged.",
+  "novelty": "Combine equality kernels across claims before materializing any full per-claim vector. Split each 13-coordinate point into 6 and 7 coordinates, seed the first factor with its residual low weight, and form the two rectangular contraction tiles. A tensor lift of the seven 2-by-2 Strassen product masks yields the universal bilinear identity, while a proved LSB-first kernel factorization and entrywise zip-fold lemma establish equality to the pinned reference for all 8,192 entries. For 64 claims, a rank-only all-level expansion costs 235,298 non-scalar products plus 12,160 factor-build products (247,458 total), versus the original 1,048,512 (8191 build + 8192 scale per claim) or 524,224 with an already-seeded serial baseline. A practical cutoff-8 recursion costs 351,232 products plus 12,160 setup (363,392). A scalar C++ model of pinned field arithmetic tested all positive child counts 1-32 for 8,192 entries at three cutoffs, including repeated points, zero scales and Boolean coordinates; at 64 claims measured 26.21ms original, 11.53ms seeded, 8.09ms cutoff 8. These are local microbenchmarks, not an end-to-end Rust performance claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4692",
+      "relationship": "Credited low-phase packed invariant and exact round messages; explicitly ends at the high phase. This contribution replaces the distinct high-phase weighted equality-table construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/163",
+      "relationship": "Credited deferred two-phase sumcheck conformance. Does not construct a contraction or a seven-product recursive certificate for the high table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4291",
+      "relationship": "Adjacent unmerged weight-table evaluation agreement; not a fast construction of every table entry."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/aggregation/src/deferred.rs#L206-L237",
+      "relationship": "Pinned high-phase reference: weighted eq_table vectors merged before round_msg and fold_lsb."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/primitives/src/multilinear.rs#L37-L86",
+      "relationship": "Pinned serial LSB-first equality build and seeded interpretation; count includes this competing baseline."
+    },
+    {
+      "reference": "Strassen, Gaussian elimination is not optimal, Numerische Mathematik 13 (1969), 354–356",
+      "relationship": "Classical seven-product block identity; no novelty claimed for matrix multiplication itself. The new result is the concrete high-phase contraction bridge and fully checked tensor coefficient certificate."
+    }
+  ],
+  "research_direction": "IV-D leanVM recursive aggregation conformance; exact high-phase deferred bytecode weight construction at ce9d18fe.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4692",
+        "title": "Deferred bytecode batching in one low table with exact full-table round messages",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest credited work on the different low-phase packed arithmetic, with exact full-table round messages and a high-phase handoff.",
+        "priority_evidence": "Merged PR head bd5faaf467add951263bda3548fe609c782c929a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/163",
+        "title": "leanVM deferred bytecode sumcheck conformance",
+        "authors": [
+          "nh0cksh0ck02"
+        ],
+        "relationship": "Established the two-stage deferred bytecode sumcheck conformance context; the new construction contracts the high weights without materializing per-claim tables.",
+        "priority_evidence": "Merged head f78c6619e5e451e168c7b1aebf8b5f53e72456."
+      }
+    ],
+    "discovery_basis": "Searched Strassen, deferred high weights, bytecode matrix contraction and equality table matrix multiplication in the track. Read pinned deferred.rs, Spec.Aggregate, Spec.Verifier.Multilinear, and FieldLaws. New contribution is a concrete high-phase arithmetic implementation certificate; classical tensor and matrix identities are explicitly attributed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/deferred-high-table-tensor-contraction.json",
+    "reproduce": "Run pnp check research/submissions/deferred-high-table-tensor-contraction.json --lean. Inspect coeffNat, coeffMany, matrixFin, kernel_append, splitHigh, refEntry, and DeferredContract.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Designed the concrete high-phase contraction, proved all entries and universal binary-mask rank decomposition, and implemented and tested a scalar field-arithmetic model with classical and tiled baselines."
+  },
+  "limitations": "The theorem certifies the mathematical table and non-scalar product decomposition on pinned E arithmetic. It is not a proof of Rust machine-code equivalence, actual allocator peak, native SIMD throughput, end-to-end node speedup, or cryptographic soundness. The local scalar timings include allocation and setup and do not match all optimizations in the Rust vectorized baseline. Actual runtime depends on hardware, cutoff, and representation. Padding uses zero scalar weights. No low-phase or generic Strassen novelty is claimed."
+}
