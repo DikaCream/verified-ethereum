@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM ring-switch coordinate setup by shared tower powers and byte Frobenius lookup: exact map with 3.64x native kernel speedup",
+  "claim": "RingMapSetup.result certifies the pinned Spec.Prover.Whir.ringPhi on every tower-basis product ofK(a)*Y^j, for arbitrary f and g rows, a in K and natural j. Its exact new schedule uses the shared powers K.powTwoPow a b and preweighted g_b*Y^((j*2^b) mod 7) in the inner challenge sum, then uses a fixed 8-byte lookup on each base limb for each outer Frobenius stride. The selected theorem additionally proves the 8-byte lookup equals K.powTwoPow x 8 for every K word, and its cubic coefficient shuffle equals eight E squarings for every E value. Thus all 192 coordinate weights sent to the pinned prover's deferred ring-switch maps are mathematically identical. For the deployed 8+8 challenges, the source schedule changes 3,072 full field products into 1,536 full and 1,536 mixed products; each of the two sums reduces once using the native unreduced accumulator. These counts exclude squares, XOR, and fixed table preparation. All 31,296 native weight results, 2,048 lookup entries, and 10,000 separate Frobenius evaluations were bit-identical in the pinned Rust arithmetic harness. A measured conservative median speedup was 3.64x including table generation (not an end-to-end prover benchmark).",
+  "novelty": "The previous conformance proofs relate sequential Frobenius folds to the flat coefficients, or prove identities of the cubic Frobenius. The new algorithm does not merely restate these identities: it changes the exact production build_coordinate_weights path in ring_switch.rs by computing one 64-by-8 table of base powers and a 3-by-8 table of challenge-times-Y powers shared across all coordinate images. The inner products are mixed rather than full extension products; both stages accumulate unreduced products, reducing once per sum. For the outer stage, a fixed 8-by-256 table of base-word byte images eliminates repeated square chains, with the exact cubic limb shuffle proved universally. The independent native benchmark compares the original pinned Rust function body and replacement using the same pinned F64/F192 field kernels and includes table construction. Unlike #361 (old 128-bit tower) and #596, there is an actual replacement computation and measured runtime. Unlike #3959, the theorem connects the complete coordinate-map construction and byte-table lookup, not just Frobenius algebra.",
+  "limitations": "The Lean theorem is exact field-level schedule equivalence, not machine-code refinement or an implementation of the native unreduced multiplication/reduction kernels; those are unchanged existing arithmetic. The byte table is constructed from eight single-bit images per byte using F2-linearity. The proven coordinate formula is sufficient for the 192 native basis inputs but is generalized to arbitrary a and j. Native timings concern only isolated coordinate-map setup using the pinned Rust arithmetic and the exact original function bodies, with AMD EPYC AVX2/PCLMUL/BMI2 and Rust 1.101.0, not the whole prover, verifier, or other architectures. Timings vary with hardware and load. No soundness or protocol change, no proof of global optimality.",
+  "research_direction": "IV-D leanVM ring-switch: certify and benchmark exact shared coordinate construction of the native prover's cubic tower map.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3959",
+      "relationship": "Credited cubic Frobenius power laws, including Y^7=1 and componentwise eighth power. The present theorem independently proves the stride-eight byte lookup and full shared coordinate-map computation under the newer pin; the prior algebra alone does not implement or benchmark it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/596",
+      "relationship": "Credited earlier quadratic-tower ringPhi-coefficients conformance. The new map instead replaces the native per-coordinate setup by tower-separated shared powers and byte-Frobenius lookup."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/361",
+      "relationship": "Earlier conformance of original Frobenius expansion, transpose, and RingFold low/high split on the old 128-bit tower; no precomputed stride-eight byte lookup or coordinate-power sharing is shown."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/pcs/src/ring_switch.rs",
+      "relationship": "Pinned production build_coordinate_weights and apply_map reference; both execute the 8+8 challenge map before deferred folding. The replacement preserves these outputs without changing protocol steps."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/primitives/src/field/gf2_64x3.rs",
+      "relationship": "Pinned F192 mixed and full unreduced products, cubic reduction and squaring operations used unchanged by the candidate."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3959",
+        "title": "leanVM cubic Frobenius is the 2^64 power",
+        "authors": [
+          "cryptonisty"
+        ],
+        "relationship": "Prior closed-form cubic Frobenius and small powers. The present work independently establishes the byte-table and full mixed-coordinate schedule and measures a new native implementation.",
+        "priority_evidence": "Merged December 20, 2026; public GitHub PR #3959."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/596",
+        "title": "leanVM honest prover ringPhi equals verifier Frobenius sum",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Prior flat coefficient conformance on quadratic tower; the current result replaces the cubic-tower native coordinate setup with measured shared precomputation.",
+        "priority_evidence": "Merged December 10, 2026; public GitHub PR #596."
+      }
+    ],
+    "discovery_basis": "Read current track policy, pinned Rust ring_switch.rs and Spec.Prover.Whir/Spec.Field. Tested and rejected direct RingFold per-high factor fusion due setup overhead, then designed shared tower-basis map setup and verified against original pinned arithmetic. Searched all PR states and upstream for build_coordinate_weights, ring-switch Frobenius lookup and coordinate-weight optimization. No same replacement found; closest works prove adjacent algebra/conformance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ring-switch-byte-frobenius-coordinate-setup.json",
+    "reproduce": "Run pnp check research/submissions/ring-switch-byte-frobenius-coordinate-setup.json --lean for the exact theorem and inspect the included Rust reproducer for a local reference-versus-replacement correctness test and median benchmark."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Designed and formalized the shared tower-basis coordinate schedule and exact byte Frobenius lookup, implemented and benchmarked the native replacement against the pinned Rust field kernels, and cross-checked all prior art."
+  }
+}
