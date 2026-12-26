@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM can produce the same proof with two live trees, and every deployed WHIR ladder needs both under FIFO retirement",
+  "claim": "TreeWindow.result proves that leanVM's execution prover can open each committed tree once and release it immediately. In the pinned runFrom, each commitment appends a tree to a growing history. The proof writer looks up an absolute index, recurses with the full history, then appends the opening. The replacement producer holds a FIFO of at most two pending trees. It emits the current opening into the suffix and passes only the remaining trees into the continuation.\n\nFor every bytecode and public digest, every branch of verifyExecution computedBytecodeValue respects this FIFO. This includes early exits and every possible scalar, sample and row response. Each commit has a free slot. Each query uses the oldest pending index and retires exactly that tree. Every ordinary return has consumed between three and six trees and leaves the queue empty.\n\nStarting with the stack tree, the FIFO discipline holds on verifyWhir for an admissible log size and rate iff capacity is at least two. A normal return consumes precisely the length of Whir.ladder. The same sharp threshold holds at any whirLevels suffix with at least two levels and a single pending tree at the starting index. This is a structural result about scheduling, independent of any successful proof.\n\nFor any lawful permutation monad, the two-slot producer equals some mapped over native runScript for every script and seed, including mismatches. The same equality holds for the full Prover.prove entry point with witness creation, rate validation, seeding and honestScript. An outer none would signal a FIFO error. A native nonce failure remains some none.\n\nThe checkpoint theorem works for any capacity and any verifier program satisfying the explicit all-branches discipline. Split native history into retired prefix and live suffix. Given only that prefix's length, the live suffix, the script node and sponge, the new run returns the native result framed by any accumulated front and back bytes. This is equality of the monadic computations.",
+  "novelty": "Rust already uses a previous and next witness. The new result is a proof that this lifetime discipline implements the pinned Lean producer all the way through prove. It includes an executable Lean runner. One cannot simply pop a tree in the query case of runFrom. The original code still needs it to serialize the opening on return, and the remaining program may contain adaptive absolute lookups.\n\nI prove an all-branch condition for the actual verifyExecution program. The intermediate bus, table, public input, KECCAK and ring phases preserve the queue counters. A nonfinal WHIR level builds its successor before opening the current tree, then advances the logical base. A separate reachability argument through the fold prefix shows that a single slot cannot satisfy the schedule. The argument also covers every deployed size and rate.\n\nI then factor the producer at arbitrary checkpoints. Moving the opening before recursion lets the simulation extend the retired prefix by one record without changing any later lookup or the final ordering of the bytes. Even a tree whose descriptor is unique can now be discarded. The reference proof writer in #5418 bounds output payload and explicitly excludes tree storage. The verifier in #4217 preserves all old descriptor lookups. Here the precise program schedule justifies permanently deleting the entire opened prefix, including distinct commitments, with a matching lower bound on slots for that schedule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/pcs/src/whir.rs#L699-L815",
+      "relationship": "The implementation already uses prover_data.take(), wtns_prev and wtns_next and emits openings during each level. I isolate and prove this scheduling choice against the full pinned Lean producer."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_vm/LeanVM/Prover/Refine.lean#L19-L35",
+      "relationship": "Upstream runFrom_eq_proveFromM relates two commit-once computations sharing the same complete tree list. I compare executions with different live histories and show how to eliminate the retired part."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_vm/LeanVM/Protocol/EndToEnd/Sound/SkelFull.lean#L77-L112",
+      "relationship": "The upstream skeleton records ordered WHIR operations. I prove the FIFO precondition directly for the imported unmodified program, including its pre-WHIR phases and early exits, then carry the queue change through Prover.prove."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_vm/LeanVM/Protocol/Verifier/Cost.lean#L773-L829",
+      "relationship": "Upstream costs_whirLevels bounds verifier costs and commitment shapes. Here the resource is simultaneous pending prover records. The lower bound comes from reachability of the next commit before the old tree is opened."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5418",
+      "relationship": "Closest writer. Its two-ended buffer handles a byte budget while preserving the entire cs tree history. Its limitations explicitly exclude tree storage. I adopt the two-ended order and prove the live-tree invariant, schedule threshold and deletion theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4217",
+      "relationship": "Reindexes a verifier root table under arbitrary future lookups by retaining each distinct descriptor. See also #5415. The FIFO proof exploits actual program order to remove even unique prover trees after use."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/558",
+      "relationship": "Relates an earlier pin’s Rust transcript calls to runScript given a returning driver. The present theorem concerns the scheduling and memory of pending trees on all branches of the current producer and proves exact lawful-monad equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4653",
+      "relationship": "Establishes a substitution law for Script.alongside over an unchanged history. I alter the retained tree state and opening emission order while keeping the original script."
+    }
+  ],
+  "research_direction": "Bound simultaneous tree storage while preserving the exact pinned leanVM prover computation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/pcs/src/whir.rs#L699-L815",
+        "relationship": "The implementation already uses prover_data.take(), wtns_prev and wtns_next and emits openings during each level. I isolate and prove this scheduling choice against the full pinned Lean producer.",
+        "title": "leanVM WHIR prover opening loop",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Present in the pinned upstream Rust tree at ce9d18fe."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Prover/Run.lean#L169-L204",
+        "title": "leanVM Prover.runFrom and Prover.runScript",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the native append-only producer and the exact computation used as the reference throughout this proof.",
+        "priority_evidence": "Present in the pinned Spec at ce9d18fe."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5418",
+        "relationship": "Closest writer. Its two-ended buffer handles a byte budget while preserving the entire cs tree history. Its limitations explicitly exclude tree storage. I adopt the two-ended order and prove the live-tree invariant, schedule threshold and deletion theorem.",
+        "title": "leanVM runScript — capacity-limited two-ended serialization with exact sizing and native failure semantics",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Earlier public Verified Ethereum submission and credited claim linked here."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4217",
+        "relationship": "Reindexes a verifier root table under arbitrary future lookups by retaining each distinct descriptor. See also #5415. The FIFO proof exploits actual program order to remove even unique prover trees after use.",
+        "title": "leanVM verifier commitment table interning with adaptive queries and exact minimum size",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Earlier public Verified Ethereum submission and credited claim linked here."
+      }
+    ],
+    "discovery_basis": "I inspected the upstream runFrom, prove, whirLevels, Rust producer loop and upstream refinement, cost and schedule proofs. I searched the Verified Ethereum evidence index and public pull requests for WHIR, tree retention, FIFO, history, runScript, memory, capacity and commitment indexing. I also checked the writer code in #5418 and its explicit scope. Existing work covers two-ended serialization, ordered operations and preserving all verifier table entries up to duplication. I found no earlier proof of the bounded live producer queue with retired-prefix deletion, sharp capacity on the deployed ladders and equality to prove. Public searches can miss unpublished or unindexed work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-two-tree-prover.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-two-tree-prover.json --lean with the pinned Verified Ethereum tools. Inspect TreeWindow.result, execute, implements, simulate, fullPlan, needsTwo, deployedWindow, scriptWindow and producerWindow. The sole source import is Spec.Prover.Prove."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex with evgk developed and checked the all-branch FIFO condition, sharp slot theorem, executable eager runner, arbitrary-checkpoint simulation and full producer equality. The scheduling pattern is present in upstream Rust. The two-ended output order was also used in #5418. The proof is built directly over the pinned upstream definitions without importing earlier submissions."
+  },
+  "limitations": "The capacity is the maximum number of pending (Tree, row width) records held by the producer in the stated single-build FIFO discipline. Rebuilding, retaining partial trees or changing the protocol could give other tradeoffs. The lower bound applies to the structural schedule at entry to WHIR with its first tree live. It makes no existence claim for an accepted execution. Rejection may terminate early with pending trees. The proof counts neither bytes of trees nor allocator overhead, buffers, script closures or private state of the permutation monad. It models the lifetime pattern in Rust using the pinned Lean trees and openings. It does not verify the Rust implementation, measure speed or modify deployed code."
+}
