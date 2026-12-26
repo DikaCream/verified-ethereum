@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken x86-64 data results of the 21 non-flag operations equal the Intel SDM: moves, stack, REP loops, LEA, MULX, BSWAP, jumps and every effective address",
+  "claim": "Closes the limitation of credited #5252 (\"For the 21 operations that write no flags only the flags are covered, not the data they move (4,048 of the 5,048 instructions of conjunct 2)\"), on the x86-64 side of the formal/LIMITATIONS.md and TCB.md item that the leanSPHINCS/leanXMSS machine-code proofs trust Kraken's semantics. KrakenX64SdmData.data_conformance (Kraken@6930e39c, leanVM@ce9d18fe), no hypotheses: for every width, operand, condition code, address size, label environment, state and continuation, Operation.interp of each of MOV, MOVSX, MOVZX, PUSH, POP, SETcc, CMOVcc, MOVS, STOS, LEA, MULX, NOT, BSWAP, CLD, STD, Jcc, JMP, CALL, RET, NOP and NOPALIGN equals the Operation section of the Intel SDM (Vol. 2A/2B), transcribed inline over core BitVec: SignExtend/ZeroExtend/NOT bit by bit; PUSH reads SRC before RSP <- RSP - size, POP computes DEST's address after the increment, CALL reads the target before Push(RIP); CMOVcc with a false condition clears DEST[63:32] at operand size 32 and leaves DEST otherwise; MOVS/STOS under REP are the manual's WHILE CountReg != 0 loop with DF re-read each round; LEA follows the operand/address-size table; MULX is the double-width product split DEST2 = low then DEST1 = high; BSWAP assigns byte k from byte N/8-1-k and is undefined at 16 bits. Two further conjuncts: the Jcc/SETcc/CMOVcc condition table (Vol. 1 App. B), and every effective address equals Base + Index*Scale + Displacement modulo the address size, RIP-relative from the next instruction (Vol. 1 3.7.5), the address computation behind the memory operands of all 49 operations. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The same method as #5252 (Operation.interp against an inline SDM transcription, all operands and continuations), extended to the data of the 21 operations #5252 left open; together the two records cover every result and flag of every scalar Operation constructor. New arguments: (1) the REP loop re-reads CountReg and DF every round, while Kraken reads the count once, recurses on it and fixes the pointer delta in advance; loop_eq proves them equal by induction on the count under a fuel of 2^AddressSize rounds, from the facts that loads and stores keep registers and DF and that the pointer steps never touch (R|E)CX; (2) every effective address as a modular sum, against Kraken's sum of sign-interpreted integers, which removes the address part of #5252's limitation \"Both sides use Kraken's own evaluation of operands: addresses\"; (3) MULX as a 2N-bit product against Kraken's integer product and shift; (4) BSWAP per byte against a concatenation of extracts; (5) CMOVcc's DEST[63:32] <- 0 against Kraken's write-back of the old value, which needs the register-file identity at every width and high byte. MOV, PUSH, POP, CLD, STD, JMP, CALL, RET and NOP are direct transcriptions where Kraken already follows the manual, including the operand orders the manual singles out, and they hold by rfl; so does the condition table, whose 16 rows coincide with Kraken's CondCode.interp up to the order of one disjunction; Jcc differs only in writing the target as RIP plus a displacement. They complete the family; the new work is (1) to (5). Credited #3563, #3564, #3573, #3658, #3886 and #4160 describe some of these instructions in Kraken's own terms; here no right-hand side uses Operation.interp or Kraken's helper for the instruction (repString, signExtend/zeroExtend, the BSWAP concatenation, the integer MULX product, the signed address sum).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5252",
+      "relationship": "Credited base: the 28 flag-writing operations against the SDM, flags only for the other 21, and the coverage of the 14 pinned verifier programs (5,048 instructions, 4,048 of them in these 21 operations). This record closes its stated limitation with the same method. Not a formal dependency: no lemma is reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4464",
+      "relationship": "Credited AArch64 counterpart for four definitions, cited by #5252."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3658",
+      "relationship": "Credited: Kraken repString is repeatString at the low address-size bits of RCX, with the 32-bit zero-count choice, in Kraken's terms. Here the same function is proved equal to the SDM REP WHILE loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3573",
+      "relationship": "Credited CMOVcc no-op frontier in Kraken's terms (a false 32-bit cmov zero-extends); here the SDM's DEST[63:32] <- 0 clause. Likewise #3563 (BSWAP), #3564 (MULX aliasing), #3886 (PUSH/POP RSP), #4160 (MOVSX/MOVZX)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/LIMITATIONS.md (and Proofs/lean_sig_asm/TCB.md, row \"Kraken semantics\")",
+      "relationship": "The gap: the machine-code proofs trust Kraken's instruction semantics, supported by CPU runs. This record proves the data side of the 21 non-flag operations against the manual."
+    }
+  ],
+  "research_direction": "Closing the formal/LIMITATIONS.md and TCB.md gap of leanVM@ce9d18fe: Kraken x86-64 semantics that the machine-code proofs trust.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+        "title": "Intel 64 and IA-32 Architectures Software Developer's Manual: Vol. 2A/2B sections 3.3 and 4.3 (MOV, MOVSX/MOVSXD, MOVZX, PUSH, POP, SETcc, CMOVcc, MOVS, STOS, REP, LEA, MULX, NOT, BSWAP, CLD, STD, Jcc, JMP, CALL, RET, NOP) and Vol. 1 (3.7.5, 3.7.5.1, Appendix B)",
+        "authors": [
+          "Intel Corporation"
+        ],
+        "relationship": "The pseudo-code transcribed line by line into the right-hand sides of the statement.",
+        "priority_evidence": "Published manual (order numbers 325462/253665)."
+      },
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/X64/Semantics.lean",
+        "title": "Kraken x86-64 semantics (Lean)",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Operation.interp, MachineData.repString/repeatString, AddrExpr.interp, Reg64s.set: the left-hand sides.",
+        "priority_evidence": "Pinned commit 6930e39c710ac5e5307612e985f97520858023ab."
+      }
+    ],
+    "discovery_basis": "The verbatim limitation of credited #5252."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-x64-nonflag-data-results.json",
+    "reproduce": "Run pnp check research/submissions/kraken-x64-nonflag-data-results.json --lean with the pinned verified-ethereum configuration. The declaration is KrakenX64SdmData.data_conformance."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted Lean 4 proof (Claude Code): SDM transcription of the 21 operations, the REP loop equivalence, the modular effective address, the MULX, BSWAP and register-file identities. The method and the flag half are helvb's credited #5252; Kraken's semantics are by the Kraken contributors.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "The transcription of the manual is by hand and must be compared by reading; no CPU comparison was run for this record. Register reads and writes other than CMOVcc's upper-half clear, memory loads and stores, immediates, labels and the condition-code inputs are Kraken's on both sides (#3796 characterises Kraken's register file). Where the manual defines fewer widths than Kraken's syntax allows (8- and 32-bit PUSH/POP, 8-bit CMOVcc, SETcc into a 16-, 32- or 64-bit destination, 8- and 16-bit MULX, 8-bit LEA, MOVSX/MOVZX from a wider source, 8-bit BSWAP), the statement covers Kraken's extension with the same formula (BSWAP: undefined). At a 32-bit address size and zero count, REP may or may not write RCX and the pointers back as 32-bit registers: this choice is Kraken's model of processor variation, not SDM pseudo-code; its \"leave\" branch is the manual's no-op. REPE/REPNE, segment bases, canonical-address faults, decoding, vector instructions and the processor itself are out of scope."
+}
