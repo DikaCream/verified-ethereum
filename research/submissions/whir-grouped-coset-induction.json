@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "WHIR dense query induction by occupied LCH cosets: exact native table and 81.8% fewer mixed products at rate 1",
+  "claim": "For the pinned leanVM WHIR prover, split the m=h+k LCH columns into a low tensor of 2^h entries and a high tensor of 2^k entries. Every normalized high factor at a query q equals its value at (q/2^h)*2^h because each earlier basis vector vanishes in the native hatTable. WhirGrouped.result proves that queryTableA at every column 2^h*y+x equals the sum over cosets of the low weighted query-table partial times the shared high tensor. Empty cosets contribute zero and the first high coefficient is one; the number of occupied cosets is at most 2^(k+r) for query domain depth m+r, and the exact schedule uses at most Q*2^h+G*(2^m-2^h) mixed K/E products for Q zipped entries and G occupied groups, excluding common factor generation and addition. At native deployed first-level (m,r,Q)=(10,1,223) and (11,1,223), h=7 and 8 respectively, G<=16, giving at most 42,880 and 85,760 mixed products vs 235,488 and 470,976 calls of the specified dense split baseline (81.8% fewer). Even ignoring baseline high-scale setup, improvement is 81.2%. The table consumed by all subsequent folds is identical.",
+  "novelty": "The existing dense path builds a high tensor separately for every query, scales each weight by every high coefficient, then performs one mixed dot per output. The proposed alternative groups by a shared integer coset identifier before weighting: accumulate every group's low vector once, multiply it by the shared high tensor, and XOR into the outputs. No transposed NTT or transform plan is used. This is distinct from the existing sparse two-pass transposed NTT proof and targets precisely the native dense-dispatch window at stack logs 16 and 17 with rate 1. The single-sort adaptive planner uses a histogram of adjacent highest differing bits to evaluate every cut, and its minimum is cross-checked against explicit group counting. A self-contained C++ polynomial-basis model verifies all 300 arbitrary small full-vector cases for every split, 11,900 triangular factor cases and 10,000 carryless multiplications against a scalar reference. On the deployed rate-1 shapes, nine alternating median runs were 878.8 -> 287.1 us and 1670.9 -> 554.9 us (3.06x and 3.01x), including planning. Rates 3/4 and small deeper levels can be slower, motivating the restricted dispatch. These are scalar model timings, not measured native Rust SIMD performance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/181",
+      "relationship": "Credited LCH additivity and split tensor factorization. The new result proves native coset-key sharing and full grouped query-table assembly plus concrete mixed-product schedule, not a claim for the abstract split alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/841",
+      "relationship": "Credited equality of the existing per-query dense induce_basis to queryTableA. The new dense algorithm performs a different grouped low contraction and reuses high factors across queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4520",
+      "relationship": "Credited native sparse transposed NTT with two passes and sparse occupied windows. The present result deliberately avoids any NTT butterfly and handles the existing dense dispatch path via low dots and coset-shared high coefficients."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/pcs/src/whir_induce.rs",
+      "relationship": "Exact pinned dense split-tensor baseline, native normalization, mixed dot products and dispatch threshold. Neither per-query weighting nor transposed-NTT dispatch is replaced outside the selected dense branch."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Parameters.lean",
+      "relationship": "The pinned 60-entry parameter ladder specifies 223 first-level queries for stack logs 16 and 17 at rate 1, yielding message logs 10 and 11."
+    }
+  ],
+  "research_direction": "IV-D leanVM WHIR: certify exact grouped dense query-table construction and native rate-1 arithmetic savings.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/841",
+        "title": "leanVM Rust prover induce_basis equals the imported queryTableA",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Dense per-query tensor induction conformance; this contribution changes the computation by sharing occupied cosets and proves exact native table preservation.",
+        "priority_evidence": "Merged PR head 3a1214fceadebfe261335005af8a9bdf0972f76d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4520",
+        "title": "feat(whir): prove the two-pass sparse transpose matches the leanVM prover and verifier",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Proof of the different sparse NTT path, including LCH coset facts. The present work independently derives native triangular rows and directly contracts the dense low tables without NTT.",
+        "priority_evidence": "Merged PR head 2c4f3be739e1c5918752e32c9d15f2cb55a9ce73."
+      }
+    ],
+    "discovery_basis": "Read current policy, native whir_induce.rs, Spec.Prover.Ntt and Whir, pinned WHIR parameter ladder and K/E arithmetic. Searched all merged/open/closed PRs for induce_basis, queryTableA, LCH prefix/grouping, and sparse transpose and corresponding upstream PR search. Scope is the actual dense branch with exact integer coset grouping, not a generic split lemma or sparse NTT."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-grouped-coset-induction.json",
+    "reproduce": "Run pnp check research/submissions/whir-grouped-coset-induction.json --lean. Inspect van_zero, hat_coset, tensor_split, fold_group and WhirGrouped.result. Extract the C++ reproducer from the final source comment."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Designed and proved the native grouped low/high coset induction with empty-group and unit high coefficient proofs, explicit cost bound, adaptive planner and independent field model."
+  },
+  "limitations": "The theorem certifies every native query-table entry and the occupied group bound for zipped query/weight pairs within the domain, and the arithmetic count excludes normalization, tensor construction, grouping, addition, allocation and memory bandwidth. For the Rust dense implementation, equal query and weight lengths are required. The demonstrator uses scalar PCLMUL with unreduced accumulators in the same polynomial basis, not the optimized native Rust SIMD or the sparse NTT. Only rate-1 first-level shapes show a strong measured improvement in this model; retain the existing dispatch for other shapes. No claim of machine-code equivalence, full prover benchmark, cryptographic soundness, or global optimality beyond the modeled cut cost."
+}
