@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM guest — resume stream assembly from grouped advice and consume chunks once with a hash map",
+  "claim": "For any prefix of pushes, load only its native group output into a reversed name list and a Std.HashMap of reversed entry lists. Fold each later chunk once, without flattening it or retaining old interleaving, then flush. The result equals imported group on the whole concatenated input as an ordered list. StreamBuckets.guest instantiates this for any split of honestPushes against native guestStreams.",
+  "novelty": "Native group scans all pushes per name. Here the only prefix argument used by the new writer is the saved group output. A map membership test distinguishes a fresh name from a revisit, and a separate reverse list records first occurrence independently of hash iteration order. The proof maintains exact optional lookups for every name, including absent keys, from checkpoint loading through arbitrary chunk boundaries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4036",
+      "relationship": "Describes append and flatten on grouped lists. Here an explicit hash map machine resumes without expanding the prefix to pushes or grouping any suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1306",
+      "relationship": "First-push order and lookup semantics of the original function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1880",
+      "relationship": "Guest stream and advice characterization. This proves a replacement computation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5419",
+      "relationship": "Worker ordering for pop observations. Here the ordered input is unchanged and the entire ordered output is preserved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5131",
+      "relationship": "Reorders pushes by swaps. The present problem changes storage and evaluation strategy."
+    }
+  ],
+  "research_direction": "Preserve guest witness entry order and first-push stream order while accepting incremental input.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Use the grouped prefix as a sufficient checkpoint. Prove pointwise optional lookup and first-name order invariants for the concrete Std.HashMap updates.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Guest/Prover.lean#L35-L45",
+        "title": "Entry, Streams, group",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Native grouping defines the saved checkpoint and the reference result.",
+        "priority_evidence": "Public pinned source."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Guest/Prover.lean#L537-L587",
+        "title": "honestPushes and guestStreams",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Guest corollary specializes the fold to the actual guest push sequence.",
+        "priority_evidence": "Public pinned source."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/stream-buckets.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/stream-buckets.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex for kirilaa designed the checkpoint loader and incremental writer and proved the map invariant, exact ordered equality and guest specialization."
+  },
+  "limitations": "Requires the exact native grouped prefix and ordered suffix chunks. Prefix loading traverses the saved entries, and flush reverses the buckets. It retains the output payload. No claim about Rust code, hash collision cost, allocation bounds, or measured performance."
+}
