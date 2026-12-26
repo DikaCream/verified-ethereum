@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM WHIR normalized query recurrence: exact final and induced weights with at least 45% fewer base-field products",
+  "claim": "Over the current pinned Spec.Verifier.Whir and Common.FieldLaws, every subspaceRoots mu normalizer is nonzero for mu < 64. Let r_i be these normalizers. Precompute c_i = r_i^2 / r_(i+1), once per subspace dimension, and start t_0=x. The scan t_(i+1)=(t_i^2+t_i)c_i gives exactly subspaceAt mu x, including all mu+1 outputs, for every native K word. The theorem substitutes this scan both into every final novelEval query and into the non-final inducedWeight computation without changing list truncation, ordering, weights or values. It also proves the multiplication-count bound for all 60 exact Whir.ladder configurations: excluding multiplications by the known initial one and the unused last update, the old count is sum_q q(2d-1); the recurrence count including precompute is sum_q (qd+d-1), with d the residual dimension and q the level query count. The latter is at most 55% of the former and the former is positive. Independent GF(2^64) tests match 2,046 query vectors across dimensions 0..30; direct enumeration of the pinned table saves 45.276%–48.214% of the counted multiplications. A separate native Rust harness with the unchanged pinned field kernels and original Subspace implementation compares 6,400 vectors across dimensions 0..63, all identical; including table setup, the median speedups on three configured ladders were 1.375x, 1.418x and 1.485x.",
+  "novelty": "Earlier #499 establishes nonzero normalizers and query-agreement bounds, and #656 shares the original normalizer/inverse tables across levels but explicitly leaves per-query arithmetic unchanged. #175 proves the original Rust helper conformance and #2294 discusses batch inversion of root tables. This proof changes the per-point recurrence itself: rather than computing unnormalised W_i(x) and multiplying by r_i inverse at every output, it propagates normalized t_i directly with a preweighted coefficient r_i^2/r_(i+1), removing one general multiplication per step. It derives the actual native normalizers from the CompPoly binary-subspace polynomial recurrence over a 64-element bit basis, re-establishes nonvanishing under the current revision, and verifies both actual query-consumer expressions. The pinned ladder accounting includes coefficient preparation and removes identity multiplications from the baseline. No claim that the classical subspace polynomial identity is newly discovered.",
+  "limitations": "Only mathematical schedule equivalence and source-level base-field multiplication counts for the WHIR subspace-query arithmetic. Existing inversion and normalizer-table preparation, squares, XOR, allocation, transcript, Merkle hashing and mixed/full extension-field operations are not counted; the new precomputation adds root squares. Native timings measure isolated Subspace setup and evaluation on AMD EPYC 7763 x86_64, Rust 1.91.1, three selected ladder schedules, not end-to-end WHIR. This is not a full verifier wall-clock speedup or machine-code refinement, and no protocol security claim or changed transcript is made. The normalized scan assumes mu < 64, covering all pinned ladder residual dimensions. Independent test vectors and operation counts supplement, not replace, the Lean proof.",
+  "research_direction": "IV-D leanVM WHIR normalized recurrence: exact verifier query arithmetic and pinned ladder multiplication savings.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/499",
+      "relationship": "Earlier nonzero normalizers and final query agreement bounds. Nonvanishing is re-established at the current pin as a prerequisite for the new normalized recurrence, not claimed as the novelty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/656",
+      "relationship": "Shares root-and-inverse setup across levels but explicitly leaves per-point arithmetic unchanged. The new recurrence eliminates per-query multiplications and is complementary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/175",
+      "relationship": "Proves Rust helper conformance to the prior Spec; the current contribution proves a different, normalized evaluation schedule directly over the modern native helpers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2294",
+      "relationship": "Discusses batch inversion and the all-nonzero condition. The current result does not change inversion count and instead saves multiplications in the query loop."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/common/Common/LeanDa/Subspace.lean",
+      "relationship": "Pinned 16-element LeanDA bit-basis and subspace recurrence proof ideas, generalized here to the 64-element bit basis used for native WHIR roots."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/verifier/src/whir.rs#L125-L205",
+      "relationship": "Actual Subspace::new/at, novel_eval and induced_weight loops motivating the replacement and exact count model."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Parameters.lean#L38-L138",
+      "relationship": "Defines the deployed stack and inverse-rate windows, the 60 ladder configurations and per-level query counts used directly in the final inequality."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/499",
+        "title": "leanVM WHIR final round: nonzero normalizers and exact query-agreement bound",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Prior nonvanishing result on older pin; the present proof uses the same fact as a prerequisite for a new per-point arithmetic recurrence.",
+        "priority_evidence": "Merged Dec 9, 2026, public PR #499."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/656",
+        "title": "One shared subspace normalizer table preserves the leanVM WHIR verifier program",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Prior table setup caching; unlike the present contribution it leaves per-query arithmetic unchanged.",
+        "priority_evidence": "Merged Dec 11, 2026, public PR #656."
+      }
+    ],
+    "discovery_basis": "Read current track policy, pinned Whir.lean, Parameters.lean, Rust whir.rs and field.rs; searched all PR states and upstream for normalized recurrence and shared table optimizations. Derived normalized scan algebra and verified independent GF(2^64) test cases and the 60 exact deployed ladder tables."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-normalized-query-recurrence.json",
+    "reproduce": "Run pnp check research/submissions/whir-normalized-query-recurrence.json --lean for exact native-field recurrence equivalence, both query consumers, nonzero roots and the finite pinned ladder multiplication inequality. The bundle source comment includes the isolated Rust reproducer using pinned field.rs for the independent benchmark."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived the normalized per-query recurrence and exact native helper substitution, generalized the pinned bit-basis proof to 64 coordinates, checked independent GF(2^64) vectors, all configured ladder cost counts, and native Rust equality and timing against the original arithmetic."
+  }
+}
