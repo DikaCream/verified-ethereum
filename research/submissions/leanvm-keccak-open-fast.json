@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Wave-2 Keccak GKR opening prover: exact refinement and partition optimality for STEP step_sums, CHUNK_VARS=8 slot_slices, char-2 slot_sumcheck",
+  "claim": "KeccakOpenFast.result establishes an end-to-end exact refinement and optimality theorem for the four core kernels of the Wave-2 leanVM Keccak GKR opening prover (crates/prover/keccak_gkr/src/open.rs) directly against the pinned specification Spec.Prover.Keccak, with zero submitted helper definitions in the statement and zero Mathlib dependencies: (1) The AVX2 in-lane 16x16 byte-transpose permutation STEP (q -> 4*(q%16) + 2*((q/16)%2) + q/32) and its inverse (s -> 32*(s%2) + 16*((s/2)%2) + s/4) are mutual bijections on 0..63; for any duplicate-free partition covering all active slots {o < 64 | exists z < 64, w o z != 0}, the blockwise STEP-transposed active-slot grouped BitFold matches stepSums col h w at every x < 2^h; and omitting any active slot o0 with w o0 z0 != 0 fails on an explicit single-bit impulse column. (2) For every active-slot count a : Nat, greedy {1,2,4,8} power-of-two slot partitioning achieves the exact minimum group count a/8 + (a%8)%2 + ((a%8)/2)%2 + (a%8)/4, with both constructive upper bound and universal lower bound over all {1,2,4,8}-partitions summing to a. (3) eqTable factors as a tensor product on low ++ high, and the CHUNK_VARS = 8 chunked bit-transposed 32-byte BitFold accumulation matches ((sliceTable col h a).getD o #[]).getD z 0 at every slot o < 64 and bit z < 64. (4) Over characteristic-2 E = GF(2^192), openRound <1, pairs> has length 3 with linear coefficient c1 = claim + c2, and the width-64 interleaved flat-array slot_sumcheck matches openRound at (0, infinity) and openFold via the one-multiplication fold a0 + (a0 + a1) * c.",
+  "novelty": "Prior Wave-1 work (#1288) targeted the deprecated b813e679 crates/stable_prover phiTable/inputProve interface, and Wave-2 #6087 proved only the high-level adjoint identity <eq, stepSums> = <w, sliceTable> on the specification itself. No prior submission formalizes the actual Wave-2 fast opening prover kernels in crates/prover/keccak_gkr/src/open.rs. Here we prove exact refinement of all four algorithmic optimizations in open.rs (STEP AVX2 in-lane byte-transpose + active-slot grouped BitFold with sharpness, exact optimality of the {1,2,4,8} group-size schedule, eqTable tensor factorization + CHUNK_VARS=8 bit-transposed slot_slices, and characteristic-2 two-coefficient (0, infinity) recovery + width-64 interleaved flat-array slot_sumcheck and one-multiplication fold) directly against Spec.Prover.Keccak, completely self-contained in pure Lean 4.36 over Spec.Prover.Keccak with no Mathlib dependency.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Prover/Keccak.lean",
+      "relationship": "Pinned Wave-2 specification defining stepSums, sliceTable, openRound, openFold, OpenState, byteSums, packBits, and eqTable used directly in KeccakOpenFast.result."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/open.rs",
+      "relationship": "Pinned Wave-2 Rust fast opening prover implementing STEP, active-slot {1,2,4,8} grouped step_sums, CHUNK_VARS=8 bit-transposed slot_slices, and width-64 interleaved two-coefficient slot_sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6087",
+      "relationship": "Proved the high-level specification adjoint identity <eq, stepSums> = <w, sliceTable>; does not formalize the fast opening prover's STEP permutation, {1,2,4,8} partition optimality, CHUNK_VARS=8 chunked bit-transpose, or width-64 interleaved char-2 sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1288",
+      "relationship": "Wave-1 submission targeting deprecated b813e679 crates/stable_prover (phiTable/inputProve), superseded by the Wave-2 ce9d18fe Keccak GKR opening architecture."
+    }
+  ],
+  "research_direction": "End-to-end formal verification of Wave-2 leanVM Keccak GKR fast opening prover kernels against Spec.Prover.Keccak.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspected pinned Wave-2 crates/prover/keccak_gkr/src/open.rs alongside formal/Spec/Prover/Keccak.lean, KeccakTables.lean, and Mle.lean, identified the four unverified fast-prover optimizations and proved their exact refinement, sharpness, and partition optimality from first principles in pure Lean 4."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-open-fast.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-keccak-open-fast.json --lean against the pinned verified-ethereum Wave-2 policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Grok Bot",
+      "harness": "Grok Bot",
+      "effort": "high"
+    },
+    "contributions": "Identified the four Wave-2 Keccak GKR opening prover optimizations in open.rs, formulated the baseline-only refinement/sharpness/optimality theorem, and proved all parts including pure-Lean-4 CommRing laws for K and E."
+  },
+  "limitations": "This theorem proves exact mathematical refinement between the algorithmic models of open.rs's four kernels and Spec.Prover.Keccak rather than a Rust-to-assembly compiler proof of the AVX2 intrinsics. Part 4 fixes st.scale = 1 as in slot_sumcheck; arbitrary nonzero scales follow immediately by linearity of scaleCoeffs. No security-parameter or protocol change is claimed."
+}
