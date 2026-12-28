@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM GKR upper product-tree layers: exact identity-run pruning and multiplication budget",
+  "claim": "For every field-valued child array and every sound identity mask, the ordered four-child sparse product layer equals two pinned Spec.Prover.mulPairsA stages. Each parent mask is the disjunction of its four child liveness flags, and its multiplication count plus its live-parent flag equals the number of live children. The theorem also sums this equation over the entire layer. This gives a precise cost balance and a compositional identity-mask invariant for the native radix-four product-tree construction.",
+  "novelty": "Pinned and current leanVM gkr.rs build_layers calls dense next_level above the already materialized fours and sixteens; the native identity-run machinery is used in the leaf and round paths, not those upper products. The proposed traversal sends maximal fully live ranges to the unchanged products_into SIMD kernel, fills complete identity ranges without reading operands, and multiplies only live children at boundaries. It needs no dense per-child mask at runtime. The formal result includes exact ordered outputs, propagated liveness and additive cost, not merely identity-run coarsening. Native Rust replay in the exact pinned gkr.rs passed all 65536 sixteen-child occupancy masks through two radix-four layers, including zero live values. At 65,536 children and 39% synthetic block-shaped padding, products fall 49,152 to 29,952; five alternating trials showed median 1.259x at 39% and 1.765x at 32%. At 262,144 children the medians were 1.189x and 1.435x respectively; low-density results were mixed. No change to any transmitted field element. Earlier #4015 establishes the dense radix-four conformance (and sparse round folds), not the upper-layer sparse product cost certificate and unchanged dense-kernel range traversal.",
+  "limitations": "The Lean model covers full groups of four and a sound supplied identity mask; incomplete physical tails are padded with ones or the existing tail path is retained. Known identity runs must be sorted/coalesced. The native range replay uses block-shaped synthetic occupancy patterns, not real prover workload traces; timing is noisy and measures serial products_into calls, not total proving. Keep the original dense path for low occupancy of identity runs, small sizes or short fragmented runs. The theorem does not verify Rust compiler or SIMD assembly semantics, allocator peak RSS, or security.",
+  "research_direction": "Identity-aware radix-four GKR layer construction with exact field output and multiplication accounting.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4015",
+      "relationship": "Prior quartic GKR conformance including dense radix-four products and treeLayers; voluntarily closed. This work instead prunes upper-layer identity products and formalizes per-parent and whole-layer multiplication conservation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2938",
+      "relationship": "Coarsens identity runs for GKR rounds; does not replace upper-layer dense products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2927",
+      "relationship": "Establishes padding-run geometry rather than product-layer computation and exact costs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1180",
+      "relationship": "Identity skips in scalar GKR round and leaf kernels; upper build_layers remains dense."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/lean_vm_core/src/gkr.rs",
+      "relationship": "Exact pinned native products_into and upper build_layers target."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared pinned and latest native upper product-layer path with existing coarsened identity-run metadata; derived per-group accumulator and total live-count balance, independently replayed native arithmetic."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gkr-upper-identity-products.json",
+    "reproduce": "pnp check research/submissions/gkr-upper-identity-products.json --lean. Append the artifact native replay to the pinned gkr.rs test module and run cargo test --locked --release -p lean_vm_core --lib upper_identity_product_replay -- --nocapture."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived sparse radix-four layer evaluation and live-count conservation, formalized directly against mulPairsA, tested exact native product kernel."
+  }
+}
