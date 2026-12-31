@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "LeanDA systematic encoding: paired-symbol SIMD butterflies with exact pinned-stage and inverse conformance",
+  "claim": "For arbitrary twiddle, stage, block and two adjacent symbols with two independent limbs, a four-lane paired-symbol forward register produces exactly the four pinned Spec.Prover.Ntt outputs in each half. Applying the corresponding four-lane inverse recovers both input vectors, and the fused shifted parity boundary preserves both limb results. The lane-index coverage identifies each symbol and limb, including the two-word scalar terminal stage. A native Rust differential replay on the exact pinned encoder verifies all codewords from 1 to 32 valid blobs and independent forward/inverse transforms over dimensions 1 through 14. Across the pinned and modern commits, 19,365,888 encoded symbols and 262,128 forward/inverse stage-output words matched the original by exact equality.",
+  "novelty": "Credited #5976 provides the parity-only transform and shifted boundary, but uses scalar field arithmetic. Here the two consecutive symbols carry four field limbs in a single vector, with no cross-blob transpose, two carry-less vector product instructions and the existing pinned reduce_halves256 routine. The selected formal theorem proves packed readout directly against the pinned nttStage, lane-index coverage, inverse recovery, and fused boundary compatibility. The proposed four-lane native implementation operates both on the original full encoder and on the scalar parity-only schedule of #5976. On the local pinned runner, the latter improved 2.11–2.24x across 1, 8 and 32 blobs; compared with the original native scalar encoder it improved 3.19–3.55x. The number of mathematical field products is unchanged relative to #5976; the gain is grouped native operations. On the modern upstream snapshot 4747573c, paired-symbol vectorization of the prior parity-only schedule improved 2.09–2.16x, and the original encoder comparison improved 3.26–3.43x. Private CI #142 native replay also passed with 2.21–2.36x over the scalar parity-only implementation and 3.57–3.68x over the original encoder; the first formal export was rejected by the baseline-only gate for an elaborator-generated proof declaration. The revised statement eliminates that declaration, with the native test unchanged.",
+  "research_direction": "LeanDA two-limb systematic encoding, paired-symbol vectorization of pinned additive NTT stages",
+  "limitations": "Formal equivalence is at the mathematical stage/packed-lane level and does not formalize the compiler or instruction-set semantics, hardware timing, allocator, or end-to-end commitment. Native replay uses the exact pinned Rust F64 and reduce_halves256 and isolated synthetic valid data. The fast path requires x86-64 AVX2 and VPCLMULQDQ; unsupported CPUs use the existing scalar implementation. Timings are sample medians of isolated encoding including table construction and copies. No security, coding-distance, or proof-acceptance change is asserted. The selected statement uses a natural-number limb selector exclusively modulo two, equivalent to the two-limb map on all observed addresses, and explicitly bounded vector access. This avoids generated proof declarations in the statement without changing the packed-stage correctness contract.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5976",
+      "relationship": "Prior scalar parity-only encoder and fused shifted boundary. This work uses that schedule as the comparison baseline; only four-lane grouping is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5739",
+      "relationship": "Prior stage-address lemma adapted with attribution; sparse radix-eight openings are not paired-symbol native encoding."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_da/src/encode.rs",
+      "relationship": "Pinned original scalar encoder, actual Rust reference in replay."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Ntt.lean",
+      "relationship": "Pinned nttStage semantics that the packed readout directly uses."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/ntt/kernels.rs",
+      "relationship": "Existing PCS SIMD field-arithmetic primitives and forward kernels; the native LeanDA scalar encoder does not use this paired-symbol inverse/shifted parity schedule."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5976",
+        "title": "LeanDA fused parity encoder",
+        "authors": [
+          "DikaCream and assisted contributors"
+        ],
+        "relationship": "Reused scalar parity-only schedule and stage-address lemma; no re-claim of prior field-product reduction.",
+        "priority_evidence": "Merged #5976, previous scalar half-domain implementation and formal factorization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5739",
+        "title": "leanVM additive NTT sparse openings",
+        "authors": [
+          "DikaCream and assisted contributors"
+        ],
+        "relationship": "Adapted stage-address lemma in the mathematical statement proof.",
+        "priority_evidence": "Merged #5739 includes stage_at."
+      }
+    ],
+    "discovery_basis": "Pinned and modern native encode_rows, current PCS arithmetic kernels, stage and twiddle definitions. Screened prior PRs for paired SIMD, multirow encoding, and LeanDA NTT batching; compared both full native encoder and prior scalar parity schedule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-simd-paired-symbol-encoder.json",
+    "reproduce": "Run pnp check on the paired submission with --lean at policy v7. Append Rust replay from the artifact comment to the exact pinned encode.rs in an isolated checkout, then RUSTFLAGS=\"-C target-cpu=native\" cargo test --locked --release -p lean_da simd_encoding_screen -- --nocapture --test-threads=1 on a host with AVX2+VPCLMULQDQ. Repeat on 4747573cd981f0cd73c042486ced6bc698fb5682. Only public synthetic row data."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived and verified paired-symbol SIMD stage schedule and coverage, native forward/inverse and parity-only differential replay, and performance measurements."
+  }
+}
