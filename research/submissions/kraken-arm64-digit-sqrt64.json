@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: exact unsigned 64-bit integer square root and remainder in 32 radix-four steps",
+  "claim": "For every unsigned 64-bit input in X0, with X1 and X2 zero and X6 equal to one, the concrete eight-operation digit-by-digit radix-four body evaluated 32 times via pinned Kraken Operation.interp returns the exact integer square root in X2 and exact nonnegative square remainder in X1. The result satisfies q*q<=n<(q+1)*(q+1), n=q*q+r, q<2^32, the pending digit word X0 is zero, and X6 remains unchanged.",
+  "novelty": "Prior #5773 formalizes a Heron division-based integer-sqrt step and its fixed points; this contribution instead proves 32 digit-extraction and conditional-subtraction steps, the complete radix-four invariant 2^64*(q_i^2+r_i)+x_i=4^i*n, the exact square remainder and floor-root characterization for every unsigned input. The proof directly invokes the pinned instruction semantics and derives no overflow for the intermediate trial and remainder under the induction bound q_i<2^i. Independent positive interpreter replay covered 16,911 cases including 527 square/word boundary and 16,384 deterministic pseudorandom cases, 4,329,216 instruction steps, zero mismatches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5773",
+      "relationship": "Heron single-step fixed-point/successor result; this is the full digit-by-digit algorithm on the entire unsigned input word, including exact remainder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6789",
+      "relationship": "Contributor's earlier wide division uses restoring quotient accumulation for a linear divisor. This is an independently derived quadratic remainder invariant and floor square root, with different body and arithmetic."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned interpreter directly invoked eight times per step."
+    }
+  ],
+  "research_direction": "Positive machine arithmetic conformance for exact integer square roots.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Use the top two pending input bits at each iteration. Update the square remainder by 4r+digit, compare to 4q+1, double q and conditionally increment, and derive the exact radix-four square invariant. Induct across 32 steps to recover the final mathematical root and square remainder."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-arm64-digit-sqrt64.json",
+    "reproduce": "pnp check research/submissions/kraken-arm64-digit-sqrt64.json --lean; positive direct interpreter replay embedded as a comment in the artifact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived and formalized the radix-four digit step and square invariant directly over pinned Operation.interp, composed 32 iterations, and performed independent positive arithmetic replay."
+  },
+  "limitations": "Requires X1=X2=0 and X6=1. X3-X5 and flags are scratch. The theorem composes the concrete instruction body; it does not prove a machine branch or loop counter, performance, cryptographic security, vulnerability, or deployed-code behavior."
+}
