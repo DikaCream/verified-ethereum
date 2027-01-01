@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: exact unsigned 64-bit integer cube root and remainder in 21 radix-eight steps",
+  "claim": "For every unsigned 64-bit value in X0, with X1 zero and X7 one, a concrete two-operation header reads the leading bit and the twelve-operation radix-eight step repeated 21 times via pinned Kraken Operation.interp computes the exact integer cube root q in X2 and nonnegative remainder r in X1. The result satisfies q^3 <= n < (q+1)^3, n=q^3+r, q<2^22, the pending input word X0 is zero, and X7 is unchanged. The fixed straight-line schedule contains 254 instructions, with no division.",
+  "novelty": "The square-root digit proof #6799 uses a quadratic remainder and two-bit input digits. Cubic roots require a distinct radix-eight invariant, a cubic threshold 12q^2+6q+1 derived from the difference (2q+1)^3-(2q)^3, explicit MADD squaring and separate intermediate bounds. This result proves the exact threshold, remainder bound 3q^2+3q, carry flag and selection on the pinned instruction semantics, the leading-bit header, and the complete cubic invariant for all 64-bit words. The independent positive interpreter replay covered 16,729 valid inputs including 345 cube/word boundary cases and 16,384 deterministic pseudorandom cases, totaling 4,249,166 instruction steps with zero mismatches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6799",
+      "relationship": "Earlier exact square-root digit proof; the present degree-three recurrence, MADD threshold and radix-eight layout are new, and produce the cube root and exact cubic remainder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5773",
+      "relationship": "Heron square-root step only; the current result concerns exact cube roots of all unsigned 64-bit words."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned interpreter used directly for the 2 initial and 12 repeated instructions."
+    }
+  ],
+  "research_direction": "Positive machine arithmetic conformance for exact integer cube roots and remainders.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Extract one leading input bit, then consume the remaining 63 bits in 21 groups of three. Update remainder by 8r+digit, compute the cubic trial difference 12q^2+6q+1, double the root and conditionally increment. Use the exact unsigned carry comparison and prove the cubic invariant and overflow bounds inductively."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-arm64-digit-cuberoot64.json",
+    "reproduce": "pnp check research/submissions/kraken-arm64-digit-cuberoot64.json --lean; positive direct interpreter replay embedded in the artifact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived the exact radix-eight cube-root recurrence, formalized the header and full instruction trace over pinned Kraken Operation.interp, proved the remainder and all arithmetic bounds, and independently replayed positive public arithmetic inputs."
+  },
+  "limitations": "X1=0 and X7=1 are preconditions. X2 is overwritten by the header. X3-X6, X8 and flags are scratch. This is an unsigned arithmetic conformance theorem for the explicit instruction sequence, not a physical CPU timing claim, cryptographic security claim, vulnerability, or deployed-code behavior."
+}
