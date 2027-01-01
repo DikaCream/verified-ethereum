@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: exact unsigned 64-bit Euclidean GCD with sharp 92-step bound",
+  "claim": "For every two unsigned 64-bit inputs in X0 and X1, the concrete five-operation Euclidean body composed 92 times through pinned Kraken Operation.interp returns gcd(X0,X1) in X0 and zero in X1, including zero inputs and arbitrary input ordering. The bound is sharp for this body: input X0=7540113804746346429, X1=12200160415121876738 gives X0=2 and X1=1 after 91 copies, so 91 copies do not suffice for all inputs.",
+  "novelty": "Prior #5387 proves one Stein binary GCD step and #5083 one subtractive Euclid step (x64); #4459 proves UDIV/MSUB one-step quotient/remainder. This contribution links the full five-operation word-level Euclidean recurrence to Nat.gcd, proves zero-state preservation, proves a sharp 92-round uniform termination bound using the backward Fibonacci lower bound for ordered positive remainders, and formalizes a concrete 91-round nonterminal witness in actual pinned interpreter semantics. The F94 bound exceeds 2^64 and the reversed consecutive F92/F93 input attains 92. Replay checked 16,505 cases including 121 boundary pairs and 16,384 deterministic pseudorandom pairs, 7,592,300 instruction steps, zero mismatches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5387",
+      "relationship": "Single Stein binary GCD step; here entire Euclidean division-remainder loop and sharp uniform step bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5083",
+      "relationship": "Single subtractive x64 Euclid step, not a uniform full-word division-remainder schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4459",
+      "relationship": "One UDIV/MSUB remainder operation; here exact composition, invariant and extremal witness."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned interpreter directly invoked on every five-operation step."
+    }
+  ],
+  "research_direction": "Positive arithmetic conformance and certified uniform termination bound.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Use UDIV/MSUB and conditionally preserve the zero-divisor state. Establish gcd conservation and the backward Fibonacci lower bound for nonterminal ordered states. The exact 64-bit Fibonacci cutoff and reversed consecutive Fibonacci input yield the sharp 92-copy bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-arm64-euclid92-gcd.json",
+    "reproduce": "pnp check research/submissions/kraken-arm64-euclid92-gcd.json --lean; positive interpreter replay embedded as an artifact comment."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived the word-level recurrence, proved Nat.gcd invariant, uniform termination using a certified Fibonacci recurrence, and exact sharp witness, linked to pinned instruction semantics."
+  },
+  "limitations": "Unsigned 64-bit inputs only. X2, X3 and flags are scratch. The root composes operation bodies, not machine branches or loop counters. The classical Fibonacci bound is not claimed as a new mathematical theorem; the contribution is its concrete machine-model instantiation. No performance, cryptographic security, vulnerability, or deployed-code claim."
+}
