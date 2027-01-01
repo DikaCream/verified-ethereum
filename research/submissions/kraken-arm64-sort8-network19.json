@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: 19-comparator eight-register sorting network with exact multiset preservation",
+  "claim": "The explicitly enumerated 19-comparator AArch64 sorting network, each comparator four operations interpreted by pinned Kraken Operation.interp, sorts every eight-word unsigned 64-bit register tuple X0..X7 into nondecreasing order. Moreover, for every g:Nat→Nat, the sum of g applied to the eight output words equals the sum on the input words, proving exact multiplicity preservation including ties. X8 and flags are scratch.",
+  "novelty": "Prior #5178 proves a signed median-of-three network and #2340 gives abstract zero-one results for leanVM comparator sorting networks. Here the complete concrete 19-comparator register network (76 interpreted AArch64 operations) is linked to a Nat min/max network, its threshold Boolean network is proved sorted for all 256 Boolean assignments, and all unsigned inputs are shown sorted with exact multiset preservation by composition. This is a new formal machine-level result, not a claim the sorting network itself is new. Replay checked 16,640 inputs (all 256 Boolean patterns and 16,384 synthetic arrays including duplicates), 1,264,640 instruction steps, no mismatches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5178",
+      "relationship": "Signed median of three; here full eight-register unsigned sorting and multiplicity preservation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2340",
+      "relationship": "Abstract zero-one sorting result; this theorem ties an explicit instruction schedule to the pinned Kraken semantics and independent Boolean exhaustive proof."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned AArch64 interpreter used for every operation."
+    }
+  ],
+  "research_direction": "Positive sorting network conformance with exact multiset preservation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Construct and test a 19-comparator eight-input schedule; prove threshold commutation, all 256 Boolean inputs sorted, and invariance of arbitrary additive word weights. Compose all operations through the pinned machine semantics using a generic fold correspondence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-arm64-sort8-network19.json",
+    "reproduce": "pnp check research/submissions/kraken-arm64-sort8-network19.json --lean; direct positive interpreter replay embedded as an artifact comment."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Formalized positive machine arithmetic, Boolean threshold proof, all-input ordering and multiplicity identity, and concrete interpreter replay."
+  },
+  "limitations": "Unsigned words only. X8 and flags are scratch. No claim of network optimality or novelty of the 19-comparator schedule, hardware performance, cryptographic security, exploit, or deployed behavior."
+}
