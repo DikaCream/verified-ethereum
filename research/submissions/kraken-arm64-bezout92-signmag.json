@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: exact sign-magnitude Bézout coefficients and quotient certificate in 92 Euclidean steps",
+  "claim": "For arbitrary unsigned 64-bit a,b in X0,X1 and explicit unit coefficient initialization in X2-X7, executing the concrete thirteen-operation branch-free body for 92 iterations via pinned Kraken Operation.interp produces g=gcd(a,b), a zero second remainder, a sign bit, and magnitudes u,v giving the exact natural-number relation g+b*v=a*u or g+a*u=b*v according to that sign. The other coefficient row certifies a=g*z and b=g*w. The coefficient products and sums remain within the unsigned 64-bit bounds, so no wraparound stands in for an integer equality.",
+  "novelty": "The earlier #6812 proves the sharp 92-step Euclidean remainder bound without coefficient state. This independently extends the exact pinned instruction trace by a four-register sign-magnitude coefficient matrix, two MADD updates, a parity toggle, and freeze semantics. The invariant a0=a*z+b*v and b0=a*w+b*u gives exact coefficient overflow bounds and terminal quotient certificates, while alternating natural-number equalities establish integer Bézout, not just equality modulo 2^64. The earlier remainder-termination argument is reused and attributed; the new result is the coefficient and quotient certificate over the full machine trace. Replay evaluates 8,313 positive public arithmetic pairs and each invariant at every step (9,942,348 pinned instruction evaluations), including zero inputs and the previous Fibonacci boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6812",
+      "relationship": "Earlier gcd-only proof and 92-step termination argument reused with attribution. It does not track sign-magnitude coefficients, exact Bézout equalities or the quotient certificate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5387",
+      "relationship": "Binary GCD single-step preservation; distinct from the extended Euclidean coefficient recurrence and complete trace."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned AArch64 interpreter used directly for the thirteen instruction operations."
+    }
+  ],
+  "research_direction": "Positive exact machine arithmetic conformance for sign-magnitude extended Euclidean coefficients.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Track two positive coefficient rows and the alternating sign separately. The matrix identities reconstruct the initial inputs from current remainders, show both MADD products plus their addends fit the original word bounds, and the parity-dependent natural equalities prove the terminal Bézout certificate. Reuse our prior 92-remainder bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-arm64-bezout92-signmag.json",
+    "reproduce": "pnp check research/submissions/kraken-arm64-bezout92-signmag.json --lean; positive independent interpreter replay is embedded in the artifact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Reused and attributed our own GCD termination argument from #6812, extended the signed coefficient matrix and exact overflow proof to the pinned AArch64 interpreter, and replayed positive mathematical inputs."
+  },
+  "limitations": "Requires X2=1,X3=X4=0,X5=1,X6=0,X7=1 at entry. X8-X12 and flags are scratch. The result establishes exact positive arithmetic conformance of the explicit sequence, not timing, cryptographic security, a vulnerability, or deployed-code behavior."
+}
