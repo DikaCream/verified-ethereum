@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM table sumcheck: optimal static quadratic factor cover and reusable native grouping plan",
+  "claim": "For each of the six pinned instruction tables, the exact support of nonzero quadratic monomials from the push and pull flushes admits the explicit column cover of sizes 1, 4, 1, 4, 3, 13, respectively, and any column list hitting all those monomials has at least that cardinality. The proof constructs disjoint actual nonzero monomial witnesses of the same size, proves the coverage via the raw graph, and proves the matching lower bound by selecting pairwise distinct endpoints in an arbitrary cover. For full support, the native prover grouping can reuse the precomputed cover order and route each weighted product directly to its group, with coefficient cancellation triggering native greedy fallback. No change to table terms, prover messages or verifier semantics.",
+  "novelty": "Unlike #6196, which preserves the greedy grouping and minimizes binary coefficient bases within right factors, this result certifies the support-graph cardinality minimum of the existing full-support left-factor grouping in every actual table and reuses its exact static cover order for cached setup. The native support counts are 3, 12, 1, 11, 9, 149, with group counts 1, 4, 1, 4, 3, 13. Exact native Form::new equality (groups, linear terms, used columns and constant) and positive evaluation/folding replay over actual layout forms and synthetic equality-weight vectors: each run has 192 full-support configurations, 6,144 exact full-form evaluation comparisons and 276 round-message scalar comparisons over 24 expanded/folded fixtures. Missing support is detected and falls back. Two final runs with synthetic equality-table weights matched 12,840 evaluation/message scalars in total. Setup-only warm timings for KECCAK with cached plan were 1.882x and 2.121x; the smaller tables do not consistently improve, so retain their original path. The certified optimality is for selecting original columns as left factors, not arbitrary field-linear circuit decomposition. No whole-prover timing claim.",
+  "research_direction": "Machine-checked positive conformance and optimality of the actual leanVM table sumcheck quadratic support grouping, with reusable cached setup.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6196",
+      "relationship": "Lower bound on binary coefficient basis of each right factor; explicitly retains existing greedy left groups. This contribution instead certifies the minimal original-column cover of actual static nonzero support and reuses the group assignment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2041",
+      "relationship": "Native bus leaf builder equivalence to pinned push, pull and count leaves. This result is exact factor grouping topology for the subsequent table sumcheck, not leaf construction."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Layout.lean",
+      "relationship": "Actual pinned Lean tables and quadratic monomial terms used by the theorem."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/lean_vm_core/src/table_sumcheck.rs",
+      "relationship": "Actual pinned native Form::new, expand and fold_and_message, compared with a cached grouping plan."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1213",
+      "relationship": "Older experimental AIR grouping evaluator preservation and termination by edge count, not static actual support minimum or cached group routing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6722",
+      "relationship": "Credited current Rust table-sumcheck to tableFast transcript conformance, including greedy grouping/expand; does not certify the support graph minimum or precompute reusable routes. We do not claim a new completeness proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1271",
+      "relationship": "Earlier stable prover transcript equivalence; no original-column support graph matching bound or cached setup plan."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screened all own VE PRs and repository-wide vertex-cover, table-sumcheck grouping and quadratic-factor novelty searches. Computed exact covers and pairwise disjoint matching witnesses using pinned public table topology, then proved soundness and exact minimality over the actual nonzero monomial graph and tested the reusable positive native grouping schedule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-static-quadratic-cover.json",
+    "reproduce": "pnp check research/submissions/leanvm-static-quadratic-cover.json --lean. Append the artifact BEGIN POSITIVE RUST block as a test-only module to pinned leanVM crates/prover/lean_vm_core/src/table_sumcheck.rs. RUSTFLAGS=\"-C target-cpu=native\" cargo +1.101.0 test --locked --release -p lean_vm_core --lib positive_static_cover_plan_exact -- --nocapture --test-threads=1; positive locally generated equality-weight and row fixtures only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Exact nonzero support graph matching certification, lower bound for original-column covers, reusable cached native grouping plan and positive exact evaluation/folding replay. Existing greedy Form::new and prior #6196 binary basis retained/attributed."
+  },
+  "limitations": "Static graph comprises nonzero quadratic monomials of the individual pinned flush coordinates, not a guarantee that every weighted batch has full support. A dynamic cancellation or unknown edge must use the original grouping. Exact minimality applies to selecting original columns hitting this full graph, not arbitrary bilinear factorization or all possible coefficient cancellations. Timing is warm cached setup only (plan construction, complete proof, verifier excluded), not uniform across all tables. Positive fixtures are synthetic equality-weight and row vectors, not full execution proofs."
+}
