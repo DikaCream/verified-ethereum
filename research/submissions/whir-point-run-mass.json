@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM WHIR: exact repeat-run mass projection for point claims, without the per-pattern dense dot table",
+  "claim": "For arbitrary consecutive equal-dot runs with arbitrary extension-field gamma weights, the pinned LeanVM.Prover.dotA on expanded point-projection arrays is exactly the sum of each clipped run's gamma mass times its shared dot, under the explicit associative addition and distributivity laws. The run partition can include empty, singleton and partial ranges. The positive native implementation uses the pinned Projection::feed and Projection::finish baseline, and is a point-only fast path that preserves every output coordinate. Ring terms retain the existing path.",
+  "novelty": "Pinned basis.rs already caches adjacent equal blocks' expensive dot evaluations, but stores one Q(h) per pattern and range block and multiplies every gamma(h)*Q(h) in finish. The new point-only path consumes exact existing repeat tags, shares a dot once per run/pattern, intersects each claim's widened range with the run, and accumulates its gamma mass before multiplying. No dense q table is needed in the grouped path; the fallback uses the unchanged native baseline when more than half the blocks are distinct runs. There is no change to the prover's algebra or claim ordering. Native tests append only a test module to exact pinned basis.rs and compare actual Projection::new/feed/finish and full Terms::project outputs against the grouped path across 1,152 ranges, including starts inside a repeat run, 30,528 output coordinates, 162,504 versus 71,796 source-level gamma-dot products. On one legal 64-claim 64-block fixture, fully repeated blocks changed 2,408 products to 64 and isolated native stage median was 2.54x; run length 16 was 1.44x, run length 4 was approximately parity, distinct blocks fall back. No whole-prover or universal speedup claim. The pinned and checked latest upstream basis.rs were byte-identical (Git blob 909334b338d5fff55bf7be29a4f59d572f1a3104).",
+  "research_direction": "Positive formal conformance of leanVM point projection: exact repeat-run mass contraction reduces native arithmetic and temporary storage.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1094",
+      "relationship": "Proves native Terms::project equals term projections; this result replaces per-block point gamma multiplication with clipped repeat-run mass contraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5830",
+      "relationship": "Support-rank compression across term vectors, not grouping native Q(h) repeated runs per point claim."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/stack_open/basis.rs",
+      "relationship": "Actual pinned Projection::sweep, equal_blocks, point part of finish and initial_basis. No change to ring path."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Whir.lean",
+      "relationship": "Actual baseline dotA (inner product over arrays) and WHIR context; sumRange imported from Spec.Prover.Mle."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b91a3647fbe0e20d5c598db14cc2ff87a8132851/crates/prover/pcs/src/stack_open/basis.rs",
+      "relationship": "Checked latest file has exactly the pinned Git blob."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned native repeated-block projection and point-claim finish loop; derive grouping identity and verify with exact native Module tests and pinned Lean dotA."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-point-run-mass.json",
+    "reproduce": "pnp check research/submissions/whir-point-run-mass.json --lean. For native positive replay, append artifact BEGIN POSITIVE RUST block as a test-only module to pinned leanVM crates/prover/pcs/src/stack_open/basis.rs and run RUSTFLAGS='-C target-cpu=native' cargo +1.101.0 test --locked --release -p pcs --lib point_run_mass_positive -- --nocapture --test-threads=1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived exact run-mass identity, kernel-checked proof and positive native point-only projection implementation and replay."
+  },
+  "limitations": "The Lean theorem establishes exact contraction under stated E algebra laws, not a proof of field arithmetic or compiler refinement; run equality comes from exact native repeat tags. Native checks use synthetic valid point-only fixtures and arbitrary field values, and do not exercise ring terms, protocol security, or an end-to-end verifier. Product counts are source-level; existing packed reductions and overhead affect timing. Performance measured only on isolated native range projection; fallback intentionally preserves existing behavior for sparse repeats."
+}
