@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM sparse NTT opening: streamed selected-row contraction with shared coefficient tables and delayed reduction",
+  "claim": "For any admissible deep NTT block, selected row, twiddle arrays and input array, assuming the pinned K field laws, the exact LeanVM.Prover.ntt.go output equals the dot product of the block input and its explicitly generated row coefficients. The coefficient list is recursively doubled by mapping the target-specific twiddle-plus-branch factor. The theorem also proves linear reduction of arbitrary folded carry-less products via the actual K.reduce and a strict workspace bound for at most two unique queries per touched sub-block. This permits direct contraction of positive gathered-stage output in native sparse query reconstruction, without storing a full lane-octet intermediate or executing a deep butterfly sweep. Same gathered stage, twiddles, field, output order, duplicates, proof and verifier.",
+  "novelty": "This is NOT the octet-local deep transform of credited #6153: that implementation retains workers * 8 * touched_subblocks * subblock_rows populated words then executes all needed deep butterflies. This work precomputes public selected-row coefficient tables shared across octets, directly accumulates carry-less weighted gathered values while the existing Stage::fill and gathered run_layers output is resident, reduces each query/lane only once, and scatters the exact requested rows (including duplicates). If any touched sub-block has more than two distinct query positions, the test-only implementation falls back to the prior #6153 schedule. Native positive fixtures use actual encode_lane_major Keep::Nothing, original AdditiveNttF64::rows, and a verbatim comparator from #6153 (attributed below); 12 singleton/two-unique query configurations plus six fallback and empty checks per run, 207,576 compared output words each on two and four workers, 415,152 total across both final runs. In a 128-lane, 128-touched-block, 1,024-row, one-unique-query-per-block fixture, previous two-worker populated intermediate 2,097,152 words -> new shared coefficients + unreduced/reduced accumulators 137,216 words (93.46 percent less), or 4,194,304 -> 143,360 on four workers. Both exclude final output, stage scratch, allocator and metadata. Final repeat two-worker scoped median timing for singleton profiles 1.034x–1.485x, four-worker 1.176x–2.680x, two-query mixed 0.799x–1.449x and 0.886x–1.033x respectively. Not entire prover speed or peak RSS. The formal identity uses the exact pinned native twiddle numbering, arbitrary K values and valid geometric bounds; field axioms are standard K laws proved in the pinned Common.FieldLaws, made explicit so the theorem compiles from the pinned core Spec alone.",
+  "research_direction": "Positive streamed contraction of sparse leanVM NTT opening rows, with exact selected-row formula, delayed reduction and bounded workspace.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6153",
+      "relationship": "Closest direct baseline: stores each octet tile then runs deep NTT. Reuse its stage_value formula proof (attributed, not claimed) and native comparator. This work instead eliminates the buffered deep pass on 1–2 unique query sub-blocks with selected-row dot coefficients and delayed reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4479",
+      "relationship": "Exact necessary read sets for requested positions; this work still reads gathered dependency cells, contracts their values before storage, and does not claim omitting needed cells."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5739",
+      "relationship": "Demand pruning inside fused radix-8 groups, not direct streamed selected-row contractions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/593",
+      "relationship": "Transposed WHIR query induction and direct coefficients; this work computes positive forward codeword query rows, eliminating the gathered-to-deep intermediate, not changing WHIR induction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4495",
+      "relationship": "Optimal sharing of verifier-induced terminal query products, not streaming forward deferred codeword rebuild."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/ntt/openings.rs",
+      "relationship": "Actual pinned source Rebuild::run and rows. Native test delegates unmodified gather and deep runner in baseline paths."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Ntt.lean",
+      "relationship": "Actual pinned ntt.go, nttStage; theorem directly expands selected output using exact global twiddles."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/FieldLaws.lean",
+      "relationship": "Pinned concrete K field laws justify explicit assumptions. Formal core uses Spec.Field K.reduce for XOR reduction linearity. No unproved security hypotheses."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screened all own NTT/opening PRs and closely related track/upstream searches. Derived the target-specific forward additive NTT row expansion; reuse #6153 exact stage formula and comparator, derive new contraction, linear reduce-fold theorem, and conditional storage bound. Native tests compare old and prior credited schedule against new direct positive schedule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ntt-streamed-sparse-row-contraction.json",
+    "reproduce": "pnp check research/submissions/ntt-streamed-sparse-row-contraction.json --lean. Append artifact BEGIN POSITIVE RUST block as a test-only module to exact pinned leanVM crates/prover/pcs/src/ntt/openings.rs. Run REBUILD_TEST_THREADS=2 RUSTFLAGS=\"-C target-cpu=native\" cargo +1.101.0 test --locked --release -p pcs --lib streaming_contraction_exact -- --nocapture --test-threads=1; repeat with 4 threads. Tests use only locally generated valid inputs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Original new selected-row weighted contraction proof, linear reduction fold and conditional workspace theorem, positive native streaming implementation and comparator replay. Reused prior #6153 stage_value helper and tiled comparator explicitly; these are not claimed new."
+  },
+  "limitations": "Formal theorem models the actual pinned stage/field functions under explicit standard algebra laws; no Rust allocator/compiler refinement or cryptographic soundness claim. Native streaming path handles at most two distinct selected rows per touched sub-block and uses #6153 fallback otherwise. Workspace counts only prior populated tiles vs new coefficient tables and per-worker unreduced plus reduced accumulators, excluding common stage scratch, final output, vector metadata, query indices and allocator overhead. Timing measured on positive synthetic shapes; no claim about whole prover or latest upstream execution. No change to verifier acceptance, protocol or cryptographic security."
+}
