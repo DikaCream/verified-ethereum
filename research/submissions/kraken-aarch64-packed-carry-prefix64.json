@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: exact packed carry prefix for 64 arbitrary unsigned limbs in six instructions",
+  "claim": "The six enumerated flag-preserving AArch64 operations, interpreted by pinned Kraken Operation.interp, compute all 64 carry-in bits and the final carry-out from disjoint per-limb generate/propagate masks and a one-bit incoming carry. The carry-in word is the unique solution of its shifted Boolean recurrence, including arbitrary propagation runs. For every pair of 64-limb arrays of arbitrary unsigned 64-bit words whose masks are the carry of the raw sum and its all-ones test, the per-limb 65-bit sum has exactly the carry-out and low word given by the resulting prefix. Status, memory and the three input registers are preserved. No claim is made that computing the input masks or complete multi-precision addition takes six instructions.",
+  "novelty": "Unlike #6274, which proves a Kogge-Stone addition across the bits of one machine word, this result uses a word addition to resolve carries ACROSS 64 independent 64-bit limbs. The packed mask identity uses one shifted OR, one ADD and one EOR for the whole carry-in vector, plus AND/OR/shift for the final carry-out. It links a unique fixed point, all independent 65-bit limb sums and the concrete pinned instruction semantics. No novelty of broadword carry arithmetic itself is claimed. Positive interpreter replay checks 13,250 masks (including ternary patterns and long carry runs), 4,096 generated 64-limb cases, 262,144 exact limb checks and 104,076 interpreted instructions. Two native C runs over 65,536 precomputed disjoint masks each checked identical ripple, six-stage parallel-prefix and packed outputs; isolated mask-prefix timing was 2.025–2.160x versus six-stage prefix and 18.903–20.512x versus scalar ripple. This does not claim those ratios for a whole multi-limb adder or AArch64 hardware.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6274",
+      "relationship": "Single-word Kogge-Stone carry reconstruction across bits of one word; the new proof resolves carry words across 64 distinct 64-bit limbs with an exact machine-level contract and independent widened limb sums."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5592",
+      "relationship": "Packed BCD adjust is a different radix and digit-level algorithm; this theorem is binary multi-limb carry propagation."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned AArch64 semantics for the complete six-instruction program."
+    }
+  ],
+  "research_direction": "Exact positive machine-level arithmetic for packed binary carry propagation across arbitrary unsigned limbs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derive the disjoint-generate/propagate carry-in identity and verify its unique fixed point; link the six enumerated operations to Kraken and each bit to full independent 65-bit unsigned limb additions; run positive interpreter cases and native C comparison."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-packed-carry-prefix64.json",
+    "reproduce": "pnp check research/submissions/kraken-aarch64-packed-carry-prefix64.json --lean; extract the positive Lean replay and C replay from the artifact comment; run Lean 4.36 with pinned Kraken and cc -O3 -march=native -std=gnu11 on the C file. The C benchmark operates on precomputed valid carry masks only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Formalized exact positive packed carry propagation over 64 arbitrary limbs, unique recurrence, all widened limb sums, pinned Kraken interpretation and positive replay. The broadword arithmetic identity itself is not claimed to be new."
+  },
+  "limitations": "Requires disjoint masks and a one-bit incoming carry; for actual unsigned addition the raw carry and all-ones tests are disjoint. The theorem covers the prefix stage and the arithmetic limb relation, not a complete hardware multi-limb routine including generation or packing of the input masks. X3 and X4 are output registers. The host C benchmark is not a measurement of physical AArch64 instructions, whole-prover speed, side-channel resistance or security improvement."
+}
